@@ -1,26 +1,18 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const esbuild = require('esbuild');
-const { PUBLICA } = require('./cargar-aplicacion.cjs');
+const { RAIZ, compilarNavegador } = require('./compilar-react.cjs');
 const generarPaginas = require('./generar-paginas.cjs');
 
-const SALIDA = path.resolve(__dirname, '../dist');
+const SALIDA = path.join(RAIZ, 'dist');
 
 function copiarRecursosPublicos() {
   fs.rmSync(SALIDA, { recursive: true, force: true });
-  fs.cpSync(PUBLICA, SALIDA, { recursive: true });
-}
-
-function empaquetarSupabase() {
-  esbuild.buildSync({
-    entryPoints: [path.join(__dirname, 'sdk.js')], bundle: true, minify: true, platform: 'browser', format: 'iife',
-    outfile: path.join(SALIDA, 'app/vendor/supabase-sdk.js'),
-  });
+  fs.cpSync(path.join(RAIZ, 'public'), SALIDA, { recursive: true });
 }
 
 async function compilar() {
   copiarRecursosPublicos();
-  empaquetarSupabase();
+  await compilarNavegador(SALIDA);
   await generarPaginas(SALIDA);
 }
 

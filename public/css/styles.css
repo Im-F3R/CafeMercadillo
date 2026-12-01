@@ -1324,3 +1324,8 @@ footer {
   font-weight: 600;
   color: var(--ink);
 }
+
+/* Raíz de React: no añade una caja propia para conservar el diseño flexible del body. */
+#root {
+  display: contents;
+}

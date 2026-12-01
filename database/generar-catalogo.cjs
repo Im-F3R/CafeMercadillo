@@ -1,13 +1,23 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { cargarAplicacion } = require('../scripts/cargar-aplicacion.cjs');
+const esbuild = require('esbuild');
 
 const raiz = path.resolve(__dirname, '..');
-const app = cargarAplicacion({ url: 'https://cafe-mercadillo.vercel.app/', supabase: { createClient: () => ({}) } });
-const productos = app.ejecutar('products');
-const precioVariante = app.ejecutar('precioEstimadoLocal');
-const informacion = app.ejecutar('informacionProducto');
+const salida = path.join(raiz, '.cache/catalogo-local.cjs');
+esbuild.buildSync({
+  stdin: {
+    contents: `export { productosLocales } from './src/modelos/datos-locales.js';
+      export { precioEstimadoLocal } from './src/controladores/producto.js';
+      export { informacionProducto } from './src/vistas/paginas/Producto.jsx';`,
+    resolveDir: raiz, loader: 'js',
+  },
+  bundle: true, platform: 'node', format: 'cjs', jsx: 'automatic', packages: 'external', outfile: salida, logLevel: 'warning',
+});
+const modulo = require(salida);
+const productos = modulo.productosLocales;
+const precioVariante = modulo.precioEstimadoLocal;
+const informacion = modulo.informacionProducto;
 
 const categorias = [
   ['CAF', 'Café', 'Café de Mercadillo y Alamor.', 'A'],
