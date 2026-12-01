@@ -1,17 +1,23 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 const assert = require('node:assert/strict');
+const esbuild = require('esbuild');
 
 const raiz = path.resolve(__dirname, '..');
-const contexto = vm.createContext({});
-const datos = fs.readFileSync(path.join(raiz, 'js/datos.js'), 'utf8');
-const tienda = fs.readFileSync(path.join(raiz, 'js/tienda.js'), 'utf8');
-vm.runInContext(datos.slice(0, datos.indexOf('const icons =')), contexto);
-vm.runInContext(tienda, contexto);
-const productos = vm.runInContext('products', contexto);
-const precioVariante = vm.runInContext('calcularPrecioVariante', contexto);
-const informacion = vm.runInContext('informacionProducto', contexto);
+const salida = path.join(raiz, '.cache/catalogo-local.cjs');
+esbuild.buildSync({
+  stdin: {
+    contents: `export { productosLocales } from './src/modelos/datos-locales.js';
+      export { precioEstimadoLocal } from './src/controladores/producto.js';
+      export { informacionProducto } from './src/vistas/paginas/Producto.jsx';`,
+    resolveDir: raiz, loader: 'js',
+  },
+  bundle: true, platform: 'node', format: 'cjs', jsx: 'automatic', packages: 'external', outfile: salida, logLevel: 'warning',
+});
+const modulo = require(salida);
+const productos = modulo.productosLocales;
+const precioVariante = modulo.precioEstimadoLocal;
+const informacion = modulo.informacionProducto;
 
 const categorias = [
   ['CAF', 'Café', 'Café de Mercadillo y Alamor.', 'A'],

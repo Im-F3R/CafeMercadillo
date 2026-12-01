@@ -62,7 +62,7 @@ Estas decisiones atienden el problema de legibilidad sin modificar los colores s
 
 ## Comprobaciones realizadas
 
-`npm test` ejecuta las comprobaciones de negocio existentes y `verificar-accesibilidad.cjs`, que utiliza JSDOM para probar eventos y formularios con un DOM estructurado. La herramienta de pruebas es una dependencia de desarrollo; no se carga en la tienda publicada.
+`npm test` ejecuta las comprobaciones de base de datos y `tests/interfaz.cjs`, que utiliza JSDOM para probar vistas, eventos y formularios con un DOM estructurado. La herramienta de pruebas es una dependencia de desarrollo; no se carga en la tienda publicada.
 
 Se comprobó:
 

@@ -14,6 +14,7 @@ async function probar() {
   await db.exec(fs.readFileSync('database/catalogo-demostracion.sql', 'utf8'));
   await db.exec(fs.readFileSync('database/002-integracion-tienda.sql', 'utf8'));
   await db.exec(fs.readFileSync('supabase/migrations/20261106200000_checkout_solo_tarjeta.sql', 'utf8'));
+  await db.exec(fs.readFileSync('supabase/migrations/20261201120000_correo_registrado.sql', 'utf8'));
   await db.exec(`insert into auth.users values ('00000000-0000-0000-0000-000000000001','uno@example.test'),('00000000-0000-0000-0000-000000000002','dos@example.test');
     insert into public.usuario(usr_codigo__,usr_nombre__,usr_correo__,usr_telefono__,usr_fecha_registro__,usr_estado__,usr_auth_id)
     values ('U1','Uno','uno@example.test','0999999999',current_date,'A','00000000-0000-0000-0000-000000000001'),
@@ -21,6 +22,10 @@ async function probar() {
     grant usage on schema public,auth to authenticated;
     set role authenticated;
     select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);`);
+  const registrado = async (correo) => (await db.query('select public.tienda_correo_registrado($1) as existe', [correo])).rows[0].existe;
+  assert.equal(await registrado(' UNO@example.test '), true);
+  assert.equal(await registrado('nadie@example.test'), false);
+  assert.equal(await registrado(null), false);
   const operar = (accion, datos) => db.query('select public.tienda_operacion($1,$2::jsonb) as resultado', [accion, JSON.stringify(datos)]);
   const cuenta = async () => (await db.query('select public.tienda_cuenta() as datos')).rows[0].datos;
   await operar('favorito', { producto: 'P0000001', guardar: true });
@@ -65,8 +70,9 @@ async function probar() {
   await assert.rejects(operar('carrito', { presentacion: 'V0000101', cantidad: 2 }), /existencias/);
   await assert.rejects(db.query("update public.pago set pag_estado__='PAGADO'"), /permission/);
   await db.exec("reset role; set role anon;");
+  assert.equal(await registrado('dos@example.test'), true);
   await assert.rejects(cuenta(), /permission/);
   await db.close();
-  console.log('PostgreSQL: aislamiento, precios, stock, pago simulado aprobado/rechazado, PayPal bloqueado e idempotencia correctos.');
+  console.log('PostgreSQL: aislamiento, precios, stock, pago simulado aprobado/rechazado, PayPal bloqueado, comprobación de usuario existente e idempotencia correctos.');
 }
 probar().catch((error) => { console.error(error.message); process.exit(1); });

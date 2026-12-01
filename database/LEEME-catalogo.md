@@ -6,9 +6,9 @@ El archivo contiene 2 unidades de medida, 4 categorías, 23 productos y 144 pres
 
 ## Procedencia de los datos
 
-- Productos, categorías, imágenes y disponibilidad: `js/datos.js`, lista activa `products`. Se excluye Blend Mercadillo, ID 4, aunque sigue en la lista histórica.
-- Descripciones: apartados de `informacionProducto` en `js/tienda.js`. El origen, tostado y recomendaciones se conservan en la descripción porque el modelo actual no tiene columnas específicas para ellos.
-- Precios: función `calcularPrecioVariante` de `js/tienda.js`. Los pesos de 250, 450 y 900 g usan factores 1, 1.8 y 3.6; el café en grano añade el 5 %. Se conserva el redondeo JavaScript de la web.
+- Productos, categorías, imágenes y disponibilidad: `src/modelos/datos-locales.js`, lista activa `productosLocales`. Se excluye Blend Mercadillo, ID 4, aunque sigue en la lista histórica.
+- Descripciones: apartados de `informacionProducto` en `src/vistas/paginas/Producto.jsx`. El origen, tostado y recomendaciones se conservan en la descripción porque el modelo actual no tiene columnas específicas para ellos.
+- Precios: función `precioEstimadoLocal` de `src/controladores/producto.js`. Los pesos de 250, 450 y 900 g usan factores 1, 1.8 y 3.6; el café en grano añade el 5 %. Se conserva el redondeo JavaScript de la web.
 - Cada uno de los 11 cafés tiene 12 variantes: 3 pesos por 4 opciones (molido medio, fino, grueso y en grano). Los otros 12 productos tienen una presentación por unidad. No se trasladan las etiquetas erróneas de molienda del catálogo histórico a dulces, tradicionales o regalos.
 - `PRE_NOMBRE__` indica Bolsa o Unidad; `PRE_MOLIENDA__` usa MOLIDO_MEDIA, MOLIDO_FINA, MOLIDO_GRUESA, EN_GRANO o NO_APLICA. Estos valores distinguen las opciones reales del selector. Al conectar la web habrá que traducir estas etiquetas al texto visible.
 

@@ -1,39 +1,38 @@
+// Prerender: React dibuja cada página en la compilación y el navegador la hidrata después.
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
-const { JSDOM } = require('jsdom');
-const { createClient } = require('@supabase/supabase-js');
+const { RAIZ, CACHE, compilarParaNode } = require('./compilar-react.cjs');
+
+const MARCADOR_RAIZ = '<div id="root"></div>';
+
+function escaparJson(datos) {
+  return JSON.stringify(datos).replace(/</g, '\\u003c');
+}
+
+async function cargarRenderizador() {
+  const archivo = path.join(CACHE, 'servidor.cjs');
+  await compilarParaNode(path.join(RAIZ, 'src/servidor.jsx'), archivo);
+  return require(archivo);
+}
+
+function componerDocumento(plantilla, { nombre, contenido, datos, titulo }) {
+  return plantilla
+    .replace(/<title>.*<\/title>/, `<title>${titulo}</title>`)
+    .replace('<html lang="es">', `<html lang="es" data-pagina="${nombre}">`)
+    .replace(MARCADOR_RAIZ, `<div id="root">${contenido}</div>\n    <script id="datos-iniciales" type="application/json">${escaparJson(datos)}</script>`);
+}
 
 module.exports = async function generarPaginas(salida) {
-  const raiz = path.resolve(__dirname, '..');
-  const pagina = new JSDOM(fs.readFileSync(path.join(raiz, 'index.html'), 'utf8'), {
-    url: 'https://cafe-mercadillo.vercel.app/', runScripts: 'outside-only',
-  });
-  const w = pagina.window;
-  w.scrollTo = () => {};
-  w.matchMedia = () => ({ matches: true });
-  w.supabase = { createClient };
-  const contexto = pagina.getInternalVMContext();
-  const ejecutar = (codigo) => vm.runInContext(codigo, contexto);
-  for (const script of w.document.querySelectorAll('script[src]')) {
-    const archivo = script.getAttribute('src');
-    if (archivo.endsWith('supabase-sdk.js')) continue;
-    ejecutar(fs.readFileSync(path.join(raiz, archivo), 'utf8').replace(/iniciarAplicacion\(\);\s*$/, ''));
+  const renderizador = await cargarRenderizador();
+  await renderizador.prepararCatalogo();
+  const plantilla = fs.readFileSync(path.join(RAIZ, 'public/index.html'), 'utf8');
+  const anio = new Date().getFullYear();
+  const datos = { catalogo: renderizador.datosCatalogo(), anio };
+  const rutas = Object.keys(renderizador.PAGINAS);
+  for (const nombre of rutas) {
+    const contenido = renderizador.renderizarPagina(nombre, anio);
+    const documento = componerDocumento(plantilla, { nombre, contenido, datos, titulo: renderizador.tituloDocumento(nombre) });
+    fs.writeFileSync(path.join(salida, renderizador.urlPagina(nombre)), documento);
   }
-  for (const archivo of fs.readdirSync(path.join(raiz, 'plantillas'))) {
-    ejecutar(`plantillas.set(${JSON.stringify(archivo.slice(0, -5))}, ${JSON.stringify(fs.readFileSync(path.join(raiz, 'plantillas', archivo), 'utf8'))})`);
-  }
-  ejecutar('baseDatos = window.supabase.createClient(configuracionSupabase.url, configuracionSupabase.clave, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });');
-  await ejecutar('cargarCatalogoRemoto()');
-  ejecutar('cargarOpinionesRemotas = async () => {};');
-  const rutas = ['inicio', 'tienda', 'categoria', 'busqueda', 'producto', 'carrito', 'checkout', 'confirmacion', 'login', 'recuperar', 'cuenta', 'direcciones', 'pedidos', 'seguimiento', 'favoritos', 'nosotros', 'ayuda'];
-  for (const ruta of rutas) {
-    const archivo = ejecutar('urlPagina')(ruta);
-    w.history.replaceState(null, '', archivo);
-    ejecutar('mostrarPagina(false)');
-    w.document.documentElement.setAttribute('data-pagina', ruta);
-    fs.writeFileSync(path.join(salida, archivo), pagina.serialize());
-  }
-  pagina.window.close();
-  console.log(`${rutas.length} documentos HTML independientes generados con contenido inicial.`);
+  console.log(`${rutas.length} páginas HTML prerenderizadas con React.`);
 };
