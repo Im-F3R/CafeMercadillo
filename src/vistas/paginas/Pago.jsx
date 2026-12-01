@@ -3,7 +3,6 @@ import { TIENDA } from '../../configuracion.js';
 import { useEstado } from '../hooks/useEstado.js';
 import { useFormulario, FormularioContexto } from '../hooks/useFormulario.js';
 import { metodosDisponibles } from '../../modelos/catalogo.js';
-import { TARJETAS_PRUEBA } from '../../modelos/tarjeta.js';
 import {
   pedidoRemoto, pasoDeCampo, formatearCampoTarjeta, vistaPreviaTarjeta, direccionGuardada,
 } from '../../controladores/pago.js';
@@ -72,11 +71,6 @@ function FormularioTarjeta({ tarjeta, alCambiar }) {
             value={tarjeta[nombre]} onChange={(e) => alCambiar(nombre, formatearCampoTarjeta(nombre, e.target.value))} {...atributos} />
         ))}
       </div>
-      <details className="test-cards">
-        <summary>Tarjetas de prueba disponibles</summary>
-        <ul>{TARJETAS_PRUEBA.map((t) => <li key={t.numero}><code>{t.numero}</code> · {t.resultado}</li>)}</ul>
-        <p className="field-hint">Usa cualquier titular, un vencimiento futuro y cualquier CVV.</p>
-      </details>
     </fieldset>
   );
 }

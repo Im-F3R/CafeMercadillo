@@ -76,7 +76,7 @@ La migración supabase/migrations/20261103042200_simular_pago_tarjeta.sql habili
 
 El checkout solo ofrece pago con tarjeta (PayPal se retiró de la interfaz; la función del servidor también lo rechaza). El cliente escribe titular, número, vencimiento y CVV. src/modelos/tarjeta.js da formato a los campos, reconoce la marca, valida el número (Luhn), la fecha y la longitud del CVV. Los datos de la tarjeta no se envían ni se guardan: solo se informa al servidor el resultado de la simulación.
 
-Tarjetas de prueba: 4242 4242 4242 4242 y 5555 5555 5555 4444 aprueban; 4000 0000 0000 0002 se rechaza por fondos insuficientes. Una aprobación registra PAGO y ORDEN_COBRO como SIMULADO, con referencia explícita sin cargo real. Un rechazo no crea pedido, no consume stock y conserva el carrito.
+Tarjetas de prueba (no se muestran en la tienda; sirven para las demostraciones): 4242 4242 4242 4242 y 5555 5555 5555 4444 aprueban; 4000 0000 0000 0002 se rechaza por fondos insuficientes. Una aprobación registra PAGO y ORDEN_COBRO como SIMULADO, con referencia explícita sin cargo real. Un rechazo no crea pedido, no consume stock y conserva el carrito.
 
 ## Acceso
 

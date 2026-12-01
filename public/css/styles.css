@@ -1312,14 +1312,6 @@ footer {
 .card-field-cardNumber {
   grid-column: 1 / -1;
 }
-.test-cards summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-.test-cards ul {
-  margin: 8px 0;
-  padding-left: 20px;
-}
 .payment-receipt {
   font-weight: 600;
   color: var(--ink);

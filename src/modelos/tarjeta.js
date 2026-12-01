@@ -15,12 +15,6 @@ export const TARJETAS_RECHAZADAS = {
   '5100000000000008': 'Pago rechazado por el banco emisor: límite de crédito superado.',
 };
 
-export const TARJETAS_PRUEBA = [
-  { numero: '4242 4242 4242 4242', resultado: 'Aprobada' },
-  { numero: '5555 5555 5555 4444', resultado: 'Aprobada' },
-  { numero: '4000 0000 0000 0002', resultado: 'Rechazada · fondos insuficientes' },
-];
-
 export const soloDigitos = (texto) => String(texto || '').replace(/\D/g, '');
 
 export function detectarMarca(numero) {
