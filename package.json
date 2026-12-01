@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "npm run build && node server.cjs",
+    "start": "npm run build && node servidor/servidor.cjs",
     "test": "node tests/base-datos.cjs && node tests/interfaz.cjs",
-    "build": "node scripts/build.cjs"
+    "build": "node scripts/build.cjs",
+    "test:paginas": "node tests/paginas.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.14",

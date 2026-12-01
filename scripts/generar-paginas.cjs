@@ -1,39 +1,25 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
-const { JSDOM } = require('jsdom');
 const { createClient } = require('@supabase/supabase-js');
+const { cargarAplicacion } = require('./cargar-aplicacion.cjs');
+
+const OPCIONES_SIN_SESION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
+
+function escribirPagina(app, salida, ruta) {
+  const archivo = app.ejecutar('urlPagina')(ruta);
+  app.ventana.history.replaceState(null, '', archivo);
+  app.ejecutar('mostrarPagina(false)');
+  app.ventana.document.documentElement.setAttribute('data-pagina', ruta);
+  fs.writeFileSync(path.join(salida, archivo), app.pagina.serialize());
+}
 
 module.exports = async function generarPaginas(salida) {
-  const raiz = path.resolve(__dirname, '..');
-  const pagina = new JSDOM(fs.readFileSync(path.join(raiz, 'index.html'), 'utf8'), {
-    url: 'https://cafe-mercadillo.vercel.app/', runScripts: 'outside-only',
-  });
-  const w = pagina.window;
-  w.scrollTo = () => {};
-  w.matchMedia = () => ({ matches: true });
-  w.supabase = { createClient };
-  const contexto = pagina.getInternalVMContext();
-  const ejecutar = (codigo) => vm.runInContext(codigo, contexto);
-  for (const script of w.document.querySelectorAll('script[src]')) {
-    const archivo = script.getAttribute('src');
-    if (archivo.endsWith('supabase-sdk.js')) continue;
-    ejecutar(fs.readFileSync(path.join(raiz, archivo), 'utf8').replace(/iniciarAplicacion\(\);\s*$/, ''));
-  }
-  for (const archivo of fs.readdirSync(path.join(raiz, 'plantillas'))) {
-    ejecutar(`plantillas.set(${JSON.stringify(archivo.slice(0, -5))}, ${JSON.stringify(fs.readFileSync(path.join(raiz, 'plantillas', archivo), 'utf8'))})`);
-  }
-  ejecutar('baseDatos = window.supabase.createClient(configuracionSupabase.url, configuracionSupabase.clave, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });');
-  await ejecutar('cargarCatalogoRemoto()');
-  ejecutar('cargarOpinionesRemotas = async () => {};');
-  const rutas = ['inicio', 'tienda', 'categoria', 'busqueda', 'producto', 'carrito', 'checkout', 'confirmacion', 'login', 'recuperar', 'cuenta', 'direcciones', 'pedidos', 'seguimiento', 'favoritos', 'nosotros', 'ayuda'];
-  for (const ruta of rutas) {
-    const archivo = ejecutar('urlPagina')(ruta);
-    w.history.replaceState(null, '', archivo);
-    ejecutar('mostrarPagina(false)');
-    w.document.documentElement.setAttribute('data-pagina', ruta);
-    fs.writeFileSync(path.join(salida, archivo), pagina.serialize());
-  }
-  pagina.window.close();
+  const app = cargarAplicacion({ url: 'https://cafe-mercadillo.vercel.app/', supabase: { createClient } });
+  app.ejecutar('crearClienteSupabase')(OPCIONES_SIN_SESION);
+  await app.ejecutar('cargarCatalogoRemoto()');
+  app.ejecutar('cargarOpinionesRemotas = async () => {};');
+  const rutas = Object.keys(app.ejecutar('PAGINAS'));
+  rutas.forEach((ruta) => escribirPagina(app, salida, ruta));
+  app.ventana.close();
   console.log(`${rutas.length} documentos HTML independientes generados con contenido inicial.`);
 };

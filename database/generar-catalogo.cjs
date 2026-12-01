@@ -1,17 +1,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 const assert = require('node:assert/strict');
+const { cargarAplicacion } = require('../scripts/cargar-aplicacion.cjs');
 
 const raiz = path.resolve(__dirname, '..');
-const contexto = vm.createContext({});
-const datos = fs.readFileSync(path.join(raiz, 'js/datos.js'), 'utf8');
-const tienda = fs.readFileSync(path.join(raiz, 'js/tienda.js'), 'utf8');
-vm.runInContext(datos.slice(0, datos.indexOf('const icons =')), contexto);
-vm.runInContext(tienda, contexto);
-const productos = vm.runInContext('products', contexto);
-const precioVariante = vm.runInContext('calcularPrecioVariante', contexto);
-const informacion = vm.runInContext('informacionProducto', contexto);
+const app = cargarAplicacion({ url: 'https://cafe-mercadillo.vercel.app/', supabase: { createClient: () => ({}) } });
+const productos = app.ejecutar('products');
+const precioVariante = app.ejecutar('precioEstimadoLocal');
+const informacion = app.ejecutar('informacionProducto');
 
 const categorias = [
   ['CAF', 'Café', 'Café de Mercadillo y Alamor.', 'A'],

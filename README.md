@@ -4,17 +4,39 @@ Tienda de demostración con HTML, CSS, JavaScript y Supabase. Publicación: http
 
 ## Desarrollo
 
-Ejecutar npm ci, npm test y npm start con Node.js compatible con las dependencias. El servidor local sirve dist en el puerto 3000. npm run build copia los recursos públicos y empaqueta el cliente de Supabase; Vercel publica únicamente dist.
+Ejecutar npm ci, npm test y npm start con Node.js compatible con las dependencias. El servidor local sirve dist en el puerto 3000 (variable PORT). npm run build copia public/ a dist, empaqueta el cliente de Supabase en dist/app/vendor y genera las páginas; Vercel publica únicamente dist.
+
+## Estructura (modelo, vista, controlador)
+
+```
+public/                     recursos publicados
+  index.html, favicon.svg, css/, imagenes/ (WebP)
+  app/configuracion.js      configuración pública, páginas y constantes de la tienda
+  app/modelos/              datos y reglas: estado, rutas, catálogo, cuenta, carrito,
+                            autenticación (Supabase Auth), tarjeta (validación simulada)
+  app/vistas/               funciones que generan HTML + plantillas/*.html
+  app/controladores/        respuesta a eventos: navegación, catálogo, producto, carrito,
+                            acceso, pago, cuenta, ayuda, accesibilidad, validación y eventos
+  app/app.js                arranque
+servidor/                   servidor estático local
+  servidor.cjs, configuracion.cjs, rutas.cjs
+  modelos/archivos.cjs, vistas/respuestas.cjs, controladores/archivos.cjs
+scripts/                    compilación (build, generar-paginas, cargar-aplicacion)
+tests/                      PostgreSQL (PGlite), interfaz (JSDOM) y páginas generadas
+database/, supabase/        esquema, catálogo y migraciones
+```
+
+Las vistas no llaman a Supabase y los modelos no tocan el DOM. controladores/eventos.js asocia cada data-action y data-form con su función. Cada función realiza una sola tarea.
 
 ## Integración
 
-js/conexion.js consulta PRODUCTO, CATEGORIA, PRESENTACION y METODO_PAGO. Los precios y existencias proceden de PRESENTACION. Supabase Auth gestiona contraseñas, registro, sesión y recuperación; USUARIO se vincula mediante usr_auth_id.
+app/modelos/catalogo.js consulta PRODUCTO, CATEGORIA, PRESENTACION y METODO_PAGO. Los precios y existencias proceden de PRESENTACION. Supabase Auth gestiona contraseñas, registro, sesión y recuperación; USUARIO se vincula mediante usr_auth_id.
 
 tienda_cuenta devuelve exclusivamente perfil, favoritos, direcciones, carrito, pedidos, pagos y seguimiento del usuario autenticado. tienda_operacion valida y guarda cambios. tienda_opiniones devuelve calificación, comentario y fecha públicos. Las funciones comprueban identidad y propiedad en el servidor; las tablas privadas no permiten escrituras directas desde el navegador.
 
 El checkout exige cuenta y calcula precios y existencias en PostgreSQL. Pedido, detalle, orden de cobro, pago pendiente y descuento de stock se registran en una transacción. Una clave de solicitud evita duplicados al reintentar. El pedido conserva nombres y precios aunque cambie el catálogo.
 
-La configuración de js/conexion.js es pública y no contiene claves administrativas. .env* y .vercel no se publican ni versionan. Las antiguas cuentas locales no se migran: el acceso utiliza Supabase Auth.
+La configuración de app/configuracion.js es pública y no contiene claves administrativas. .env* y .vercel no se publican ni versionan. Las antiguas cuentas locales no se migran: el acceso utiliza Supabase Auth.
 
 ## Base de datos
 
@@ -45,4 +67,10 @@ La compilación genera 17 documentos HTML independientes con contenido inicial y
 
 La migración supabase/migrations/20261103042200_simular_pago_tarjeta.sql habilita TARJDEMO y deshabilita PAYPAL. Debe aplicarse en Supabase para que aparezca la tarjeta en el checkout. La interfaz solo ofrece tarjeta si el catálogo remoto la devuelve como activa.
 
-La tarjeta es ficticia y está precargada; no hay campos para números bancarios o CVV. El selector permite aprobar o rechazar la simulación. Una aprobación registra PAGO y ORDEN_COBRO como SIMULADO, con referencia explícita sin cargo real. Un rechazo no crea pedido, no consume stock y conserva el carrito. Transferencia y contra entrega conservan el estado PENDIENTE. PayPal está deshabilitado en la interfaz y la función del servidor lo rechaza. Las pruebas de base de datos cubren los dos resultados, PayPal y reintentos sin duplicados.
+El checkout solo ofrece pago con tarjeta (PayPal se retiró de la interfaz; la función del servidor también lo rechaza). El cliente escribe titular, número, vencimiento y CVV. app/modelos/tarjeta.js da formato a los campos, reconoce la marca, valida el número (Luhn), la fecha y la longitud del CVV. Los datos de la tarjeta no se envían ni se guardan: solo se informa al servidor el resultado de la simulación.
+
+Tarjetas de prueba: 4242 4242 4242 4242 y 5555 5555 5555 4444 aprueban; 4000 0000 0000 0002 se rechaza por fondos insuficientes. Una aprobación registra PAGO y ORDEN_COBRO como SIMULADO, con referencia explícita sin cargo real. Un rechazo no crea pedido, no consume stock y conserva el carrito.
+
+## Acceso
+
+Si el inicio de sesión falla, la tienda consulta tienda_correo_registrado (supabase/migrations/20261201120000_correo_registrado.sql) para indicar «El usuario no existe» o «La contraseña es incorrecta». La recuperación de contraseña usa la misma comprobación y traduce al español los límites de envío del servicio (por ejemplo, el intervalo de 60 segundos entre correos). Todos los errores de Supabase se traducen en app/modelos/supabase.js y app/modelos/autenticacion.js.
