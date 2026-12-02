@@ -17,6 +17,7 @@ Los contadores de mensajes sin leer aparecen en el icono de cuenta y en el menú
 - Todo pasa por funciones `security definer` que comprueban `auth.uid()` y el rol en el servidor. Un cliente solo ve sus incidencias; el panel y el equipo exigen SOPORTE o ADMIN.
 - Cada envío lleva un identificador de solicitud: si se reintenta, no se duplica la incidencia ni el mensaje.
 - Un cliente puede crear como máximo 10 incidencias por día.
+- La migración `20261202192209_cerrar_api_soporte_sustituida.sql` cierra los RPC de una implementación anterior que ya no usa la web y evita que una incidencia sin propietario pueda leerse desde una cuenta de cliente ajena. Conserva los registros y la API de soporte actualmente publicada.
 - La Edge Function no acepta datos del navegador: solo procesa la cola con la clave de servicio, así que no sirve para enviar correos arbitrarios.
 
 ## Correos (cola con reintentos)

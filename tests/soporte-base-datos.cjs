@@ -28,6 +28,13 @@ async function crearBase() {
   }
   await db.exec(`insert into public.usuario_rol values (3, 'U000000003', current_date), (2, 'U000000004', current_date);`);
   await db.exec(fs.readFileSync('supabase/migrations/20261202120000_soporte_incidencias.sql', 'utf8'));
+  // Reproduce un RPC anterior para comprobar que la migración de cierre lo deshabilita.
+  await db.exec(`create function public.soporte_contexto() returns boolean language sql as $$select true$$;
+    grant execute on function public.soporte_contexto() to anon,authenticated,service_role;`);
+  await db.exec(fs.readFileSync('supabase/migrations/20261202192209_cerrar_api_soporte_sustituida.sql', 'utf8'));
+  assert.equal((await db.query("select has_function_privilege('anon','public.soporte_contexto()','execute') as permitido")).rows[0].permitido, false);
+  assert.equal((await db.query("select has_function_privilege('authenticated','public.soporte_contexto()','execute') as permitido")).rows[0].permitido, false);
+  assert.equal((await db.query("select has_function_privilege('service_role','public.soporte_contexto()','execute') as permitido")).rows[0].permitido, false);
   await db.exec('grant usage on schema public, auth to anon, authenticated, service_role;');
   return db;
 }
@@ -159,6 +166,17 @@ async function probarAccesoDirecto({ como, llamar }, db) {
   await assert.rejects(db.query('select * from public.soporte_notificacion'), /permission denied/);
 }
 
+async function probarIncidenciaSinPropietario({ como, llamar }, db) {
+  await db.exec('reset role');
+  const { rows } = await db.query(`insert into public.soporte_incidencia(solicitud,token_hash,nombre,correo,asunto,categoria)
+    values($1,''::bytea,'Visitante','visitante@example.test','Consulta antigua','Cuenta') returning public.soporte_numero(id) as numero`, [solicitud()]);
+  const numero = rows[0].numero;
+  await como('cliente');
+  await assert.rejects(llamar('soporte_incidencia', numero), /No encontramos/, 'NULL no concede acceso a otro cliente');
+  await como('tecnico');
+  assert.equal((await llamar('soporte_incidencia', numero)).vista, 'soporte');
+}
+
 async function probar() {
   const db = await crearBase();
   const sesion = crearSesion(db);
@@ -168,6 +186,7 @@ async function probar() {
   await probarCola(db, sesion);
   await probarAdministrador(sesion);
   await probarAccesoDirecto(sesion, db);
+  await probarIncidenciaSinPropietario(sesion, db);
   await db.close();
   console.log('Soporte en PostgreSQL: incidencias INC-000001, permisos por rol, conversación, estados, lectura, cola de correos con reintentos y auditoría de roles correctos.');
 }

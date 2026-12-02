@@ -58,7 +58,7 @@ En Supabase, Authentication → URL Configuration debe permitir https://cafe-mer
 
 ## Alcance pendiente
 
-- Se cargaron 10 unidades ficticias en las 143 presentaciones sin stock, con autorización del usuario; se conservó la presentación agotada en cero. Son existencias de prueba.
+- El 2 de diciembre de 2026, por solicitud del usuario, se fijó un total de 300–400 unidades por producto, repartido de forma equilibrada entre sus presentaciones. Resultado verificado: 41 productos, 162 presentaciones y 14.668 unidades; los totales por producto quedaron entre 305 y 400. La diferencia entre presentaciones de un mismo producto es como máximo una unidad. Es una carga de inventario de demostración; las compras posteriores descontarán existencias.
 - No hay pasarela de cobro ni verificación automática de transferencias.
 - No hay panel administrativo, de repartidores ni carga de evidencias. El seguimiento lee los registros existentes.
 - Los cupones no están habilitados. DESCUENTO se conserva para una implementación posterior.
