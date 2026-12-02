@@ -1,0 +1,7 @@
+# Configuración para la CLI de Supabase (supabase functions deploy).
+project_id = "ocprgekkwykgvghrsfrd"
+
+[functions.soporte-notificar]
+# La función no recibe datos del navegador: solo procesa la cola con la clave de servicio.
+# Con las claves publicables nuevas (sb_publishable_…) la verificación de JWT rechazaría las llamadas de la web.
+verify_jwt = false

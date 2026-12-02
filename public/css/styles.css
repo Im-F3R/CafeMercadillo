@@ -1321,3 +1321,131 @@ footer {
 #root {
   display: contents;
 }
+
+/* Soporte: estados, conversación, bandeja y equipo. */
+.incident-status { white-space: nowrap; }
+.estado-abierta { background: #f6e3c9; color: #6b3f12; }
+.estado-atencion { background: #dfe8f3; color: #1f3d5c; }
+.estado-espera { background: #efe6f5; color: #4b2a63; }
+.estado-resuelta { background: #e1eedc; color: #2d5121; }
+.unread-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.menu-badge {
+  position: static;
+  display: inline-block;
+  margin-left: 8px;
+  min-width: 22px;
+  text-align: center;
+}
+.incident-card.is-unread { border-left: 4px solid var(--accent); }
+.incident-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+.incident-head h2 { margin: 4px 0; font-size: 24px; }
+.incident-detail { margin: 16px 0; }
+.conversation {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.message {
+  max-width: 85%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.message p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.message-meta strong { color: var(--ink); }
+.message-cliente { justify-self: start; background: #fbf6ee; }
+.message-soporte { justify-self: end; background: #f1ebe0; border-color: #d9cbb3; }
+.message-sistema {
+  justify-self: center;
+  max-width: 100%;
+  background: transparent;
+  border-style: dashed;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.reply-form { display: grid; gap: 12px; margin-bottom: 16px; }
+.reply-form textarea { min-height: 110px; }
+.support-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.inbox { position: sticky; top: 20px; }
+.inbox .chips { flex-wrap: wrap; margin-bottom: 12px; }
+.inbox-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+.inbox-item {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+.inbox-item:hover, .inbox-item.active { border-color: var(--ink); }
+.inbox-item.active { background: #f6f1e9; }
+.inbox-item.is-unread { border-left: 4px solid var(--accent); }
+.inbox-title { overflow-wrap: anywhere; }
+.inbox-meta { font-size: 0.8125rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.stack { display: grid; gap: 20px; }
+.team-table { width: 100%; border-collapse: collapse; }
+.team-table th, .team-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.audit-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+#contacto .panel p:first-child { margin-top: 0; }
+@media (max-width: 60rem) {
+  .support-layout { grid-template-columns: minmax(0, 1fr); }
+  .inbox { position: static; }
+  .inbox-list { max-height: none; }
+  .message { max-width: 100%; }
+}
+#contacto select,
+.reply-form select,
+.team-form select {
+  display: block;
+  width: 100%;
+}
+.account-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.account-menu .menu-badge { flex-shrink: 0; margin-left: 0; }

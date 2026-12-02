@@ -42,6 +42,32 @@ function operar(simulado, { p_accion: accion, p_datos: datos }) {
   return { data: { ok: true } };
 }
 
+const INCIDENCIA = {
+  numero: 'INC-000001', asunto: 'Pedido sin llegar', categoria: 'Envíos', estado: 'Abierta', nombre: 'Cliente Prueba',
+  correo: CORREO_REGISTRADO, creada: '2026-12-01T10:00:00Z', actualizada: '2026-12-01T12:00:00Z', sin_leer: true,
+};
+const MENSAJES = [
+  { autor: 'Cliente', texto: 'Mi pedido no llegó.', creado: '2026-12-01T10:00:00Z' },
+  { autor: 'Soporte', texto: 'Llega mañana <b>sin falta</b>.', creado: '2026-12-01T12:00:00Z' },
+];
+
+function responderSoporte(simulado, nombre, parametros) {
+  simulado.soporte.push({ nombre, parametros });
+  const detalle = (extra = {}) => ({ ...INCIDENCIA, sin_leer: false, mensajes: MENSAJES, vista: simulado.roles.includes('SOPORTE') ? 'soporte' : 'cliente', ...extra });
+  const respuestas = {
+    soporte_resumen: () => ({ roles: simulado.roles, sin_leer_cliente: 1, sin_leer_soporte: simulado.roles.includes('SOPORTE') ? 2 : 0 }),
+    soporte_crear_incidencia: () => ({ numero: 'INC-000001' }),
+    soporte_mis_incidencias: () => [INCIDENCIA],
+    soporte_incidencia: () => detalle(),
+    soporte_responder_cliente: () => detalle({ mensajes: [...MENSAJES, { autor: 'Cliente', texto: parametros.p_datos.texto, creado: '2026-12-01T13:00:00Z' }] }),
+    soporte_bandeja: () => ({ incidencias: [INCIDENCIA], resumen: { Abierta: 1, 'En atención': 0, 'Esperando al usuario': 0, Resuelta: 0, 'Sin leer': 1 } }),
+    soporte_atender: () => detalle({ estado: parametros.p_datos.estado }),
+    soporte_equipo: () => ({ miembros: [{ codigo: 'U3', nombre: 'Técnica', correo: 'tecnica@example.test', roles: ['SOPORTE'] }], auditoria: [] }),
+    soporte_cambiar_rol: () => ({ miembros: [], auditoria: [{ usuario: parametros.p_correo, rol: parametros.p_rol, concedido: parametros.p_conceder, creada: '2026-12-01T14:00:00Z' }] }),
+  };
+  return respuestas[nombre]();
+}
+
 function crearCliente(simulado) {
   const tablas = crearTablas();
   const consulta = (nombre) => ({ order: async () => ({ data: tablas[nombre] }), then: (resolver) => resolver({ data: tablas[nombre] }) });
@@ -52,8 +78,10 @@ function crearCliente(simulado) {
       if (nombre === 'tienda_correo_registrado') return simulado.errorCorreo ? { error: { code: 'PGRST202' } } : { data: parametros.p_correo === CORREO_REGISTRADO };
       if (nombre === 'tienda_opiniones') return { data: [{ calificacion: 4, comentario: '<script>alert(1)</script>', fecha: '2026-11-02' }] };
       if (nombre === 'tienda_operacion') return operar(simulado, parametros);
+      if (nombre.startsWith('soporte_')) return { data: responderSoporte(simulado, nombre, parametros) };
       return { data: { perfil: { codigo: 'U1', nombre: 'Cliente', apellido: 'Prueba', correo: CORREO_REGISTRADO, telefono: '0999999999' }, favoritos: simulado.favoritos, direcciones: [], carrito: [], pedidos: simulado.pedidos } };
     },
+    functions: { invoke: async (nombre) => { simulado.invocaciones.push(nombre); return { error: null }; } },
     auth: {
       getSession: async () => ({ data: { session: null } }),
       onAuthStateChange: () => {},
@@ -270,8 +298,99 @@ async function probarProducto() {
   assert(documento.querySelector('#user-reviews').textContent.includes('<script>alert(1)</script>'));
 }
 
+const llamadasSoporte = (simulado, nombre) => simulado.soporte.filter((l) => l.nombre === nombre);
+
+function rellenar(selector, valor) {
+  const control = documento.querySelector(selector);
+  const prototipo = { SELECT: ventana.HTMLSelectElement, TEXTAREA: ventana.HTMLTextAreaElement }[control.tagName] || ventana.HTMLInputElement;
+  act(() => {
+    Object.getOwnPropertyDescriptor(prototipo.prototype, 'value').set.call(control, valor);
+    control.dispatchEvent(new ventana.Event(control.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+  });
+}
+
+async function probarSoporteCliente(simulado) {
+  actualizarEstado({ profile: null });
+  await mostrar('ayuda');
+  assert.equal(documento.querySelector('#contacto form'), null, 'sin sesión no hay formulario');
+  await pulsar('#contacto .btn');
+  assert.equal(navegaciones.at(-1), 'login.html');
+  assert.equal(ventana.sessionStorage.getItem('mercadillo-retorno'), 'ayuda');
+  desmontar();
+  await accesoRemoto({ email: CORREO_REGISTRADO, password: 'correcta' });
+  assert.deepEqual(estado.soporte, { roles: ['CLIENTE'], sinLeerCliente: 1, sinLeerSoporte: 0 });
+  await mostrar('ayuda');
+  await enviar('#contacto form');
+  for (const campo of ['asunto', 'categoria', 'descripcion']) {
+    assert.equal(documento.querySelector(`#campo-${campo}`).getAttribute('aria-invalid'), 'true', campo);
+  }
+  assert.equal(llamadasSoporte(simulado, 'soporte_crear_incidencia').length, 0);
+  rellenar('#campo-asunto', 'Pedido sin llegar');
+  rellenar('#campo-categoria', 'Envíos');
+  rellenar('#campo-descripcion', 'Mi pedido PED1 no ha llegado.');
+  await enviar('#contacto form');
+  const [creacion] = llamadasSoporte(simulado, 'soporte_crear_incidencia');
+  assert.equal(creacion.parametros.p_datos.categoria, 'Envíos');
+  assert.match(creacion.parametros.p_datos.solicitud, /^[0-9a-f-]{36}$/);
+  assert.deepEqual(simulado.invocaciones, ['soporte-notificar'], 'avisa a soporte por correo');
+  assert.match(documento.querySelector('#contacto').textContent, /Recibimos tu consulta INC-000001/);
+  assert.equal(documento.querySelector('#contacto a').getAttribute('href'), 'incidencias.html?n=INC-000001');
+  assert.equal(documento.querySelector('[aria-label^="Mi cuenta, 1"]').getAttribute('href'), 'incidencias.html');
+
+  await mostrar('incidencias');
+  assert.match(documento.querySelector('.incident-card').textContent, /Nueva respuesta de soporte/);
+  assert.equal(documento.querySelector('.account-menu').textContent.includes('Panel de soporte'), false);
+  await mostrar('incidencias?n=INC-000001');
+  assert.deepEqual([...documento.querySelectorAll('.message strong')].map((e) => e.textContent), ['Tú', 'Equipo de soporte']);
+  assert(documento.querySelector('.message-soporte p').textContent.includes('<b>'), 'texto sin interpretar como HTML');
+  rellenar('#campo-texto', 'Gracias, lo espero.');
+  await enviar('.reply-form');
+  assert.equal(llamadasSoporte(simulado, 'soporte_responder_cliente')[0].parametros.p_datos.texto, 'Gracias, lo espero.');
+  assert.equal(documento.querySelectorAll('.message').length, 3);
+  await mostrar('soporte');
+  assert.match(documento.querySelector('#app').textContent, /solo para el equipo de soporte/);
+  await mostrar('equipo');
+  assert.match(documento.querySelector('#app').textContent, /solo para administradores/);
+}
+
+async function probarSoporteTecnico(simulado) {
+  simulado.roles = ['SOPORTE', 'ADMIN'];
+  desmontar();
+  await accesoRemoto({ email: CORREO_REGISTRADO, password: 'correcta' });
+  await mostrar('soporte');
+  assert.match(documento.querySelector('.inbox').textContent, /INC-000001/);
+  assert.match(documento.querySelector('.inbox .chips').textContent, /Sin leer \(1\)/);
+  await pulsar('.inbox-item');
+  assert.equal(ventana.location.search, '?n=INC-000001');
+  assert.match(documento.querySelector('.incident-head').textContent, /cliente@example.test/);
+  assert.equal(documento.querySelector('#campo-estado').value, 'Esperando al usuario');
+  rellenar('#campo-estado', 'Abierta');
+  await enviar('.reply-form');
+  assert.match(documento.querySelector('#campo-texto-error').textContent, /Escribe una respuesta o cambia el estado/);
+  assert.equal(llamadasSoporte(simulado, 'soporte_atender').length, 0);
+  const avisosPrevios = simulado.invocaciones.length;
+  rellenar('#campo-estado', 'Esperando al usuario');
+  rellenar('#campo-texto', 'Ya lo revisamos.');
+  await enviar('.reply-form');
+  const [atencion] = llamadasSoporte(simulado, 'soporte_atender');
+  assert.deepEqual({ ...atencion.parametros.p_datos, solicitud: 'x' }, { solicitud: 'x', numero: 'INC-000001', texto: 'Ya lo revisamos.', estado: 'Esperando al usuario' });
+  assert.equal(simulado.invocaciones.length, avisosPrevios + 1, 'avisa al cliente por correo');
+  assert.match(documento.querySelector('.account-menu, #app').textContent, /Panel de soporte/);
+
+  await mostrar('equipo');
+  assert.match(documento.querySelector('.team-table').textContent, /tecnica@example.test/);
+  rellenar('#campo-correo', 'nuevo@example.test');
+  rellenar('#campo-rol', 'SOPORTE');
+  await pulsar('button[value="asignar"]');
+  const [cambio] = llamadasSoporte(simulado, 'soporte_cambiar_rol');
+  assert.deepEqual(cambio.parametros, { p_correo: 'nuevo@example.test', p_rol: 'SOPORTE', p_conceder: true });
+  assert.match(documento.querySelector('.audit-list').textContent, /asignado a nuevo@example.test/);
+  desmontar();
+  simulado.roles = ['CLIENTE'];
+}
+
 export async function probar() {
-  const simulado = { conectado: false, favoritos: [], pedidos: [], llamadas: [], errorCorreo: false };
+  const simulado = { conectado: false, favoritos: [], pedidos: [], llamadas: [], errorCorreo: false, soporte: [], invocaciones: [], roles: ['CLIENTE'] };
   const cliente = crearCliente(simulado);
   establecerFabricaCliente(() => cliente);
   establecerNavegador((url) => navegaciones.push(url));
@@ -303,7 +422,9 @@ export async function probar() {
   await probarCheckout(simulado);
   desmontar();
   assert.equal(ventana.localStorage.getItem('mercadillo-accounts'), null);
+  await probarSoporteCliente(simulado);
+  await probarSoporteTecnico(simulado);
   await probarRegistro(cliente, simulado);
-  console.log('Interfaz React: usuario inexistente, recuperación en español, tarjeta simulada (validación, rechazo y aprobación sin enviar datos), sin PayPal, encabezado y pie en todas las vistas, imágenes WebP y flujos de cuenta correctos.');
+  console.log('Interfaz React: usuario inexistente, recuperación en español, tarjeta simulada (validación, rechazo y aprobación sin enviar datos), sin PayPal, encabezado y pie en todas las vistas, imágenes WebP, flujos de cuenta y soporte (consulta, Mis incidencias, panel técnico y equipo) correctos.');
   setTimeout(() => process.exit(0), 10);
 }

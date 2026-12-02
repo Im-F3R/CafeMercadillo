@@ -40,7 +40,8 @@ function IconoEnlace({ ruta, etiqueta, icono, cantidad = 0 }) {
 }
 
 export function Encabezado({ ruta }) {
-  const { favorites, profile } = useEstado();
+  const { favorites, profile, soporte } = useEstado();
+  const avisosCuenta = soporte.sinLeerCliente + soporte.sinLeerSoporte;
   const [menuAbierto, setMenuAbierto] = useState(false);
   const activa = seccionActiva(ruta);
   return (
@@ -52,7 +53,7 @@ export function Encabezado({ ruta }) {
       <div className="actions">
         <IconoEnlace ruta="busqueda" etiqueta="Buscar" icono="search" />
         <IconoEnlace ruta="favoritos" etiqueta="Favoritos" icono="heart" cantidad={favorites.length} />
-        <IconoEnlace ruta={profile ? 'cuenta' : 'login'} etiqueta="Mi cuenta" icono="user" />
+        <IconoEnlace ruta={profile ? (avisosCuenta ? 'incidencias' : 'cuenta') : 'login'} etiqueta={avisosCuenta ? `Mi cuenta, ${avisosCuenta} mensajes de soporte sin leer` : 'Mi cuenta'} icono="user" cantidad={avisosCuenta} />
         <IconoEnlace ruta="carrito" etiqueta="Carrito" icono="bag" cantidad={cantidadArticulos()} />
         <button className="icon mobile-menu" type="button" aria-label="Abrir navegación" aria-expanded={menuAbierto}
           aria-controls="main-navigation" onClick={() => setMenuAbierto(!menuAbierto)}>

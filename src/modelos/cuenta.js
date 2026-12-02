@@ -1,6 +1,7 @@
 import { estado, actualizarEstado } from './estado.js';
 import { obtenerBaseDatos, resultadoConsulta } from './supabase.js';
 import { idProducto, imagenSegura, pesoDeUnidad, presentacionDeMolienda, lineaDesdeVariante } from './catalogo.js';
+import { cargarResumenSoporte } from './soporte.js';
 
 
 export function perfilVista(p) {
@@ -44,6 +45,7 @@ export async function cargarCuentaRemota() {
     cart: datos.carrito.map((c) => lineaDesdeVariante(c.pre_codigo__, Number(c.dca_cantidad__))).filter(Boolean),
     orders: datos.pedidos.map((o) => pedidoVista(o, perfil.email)),
   });
+  await cargarResumenSoporte();
 }
 
 export async function operacionRemota(accion, datos) {
