@@ -14,6 +14,9 @@ import { Pedidos, Seguimiento } from './paginas/Pedidos.jsx';
 import { Acceso, Recuperacion, Cuenta, Favoritos } from './paginas/Cuenta.jsx';
 import { Ayuda } from './paginas/Ayuda.jsx';
 import { Nosotros } from './paginas/Nosotros.jsx';
+import { Incidencias } from './paginas/Incidencias.jsx';
+import { PanelSoporte } from './paginas/PanelSoporte.jsx';
+import { Equipo } from './paginas/Equipo.jsx';
 
 const VISTAS = {
   inicio: Inicio,
@@ -33,6 +36,9 @@ const VISTAS = {
   favoritos: Favoritos,
   nosotros: Nosotros,
   ayuda: Ayuda,
+  incidencias: Incidencias,
+  soporte: PanelSoporte,
+  equipo: Equipo,
 };
 
 export function tituloDocumento(nombre) {

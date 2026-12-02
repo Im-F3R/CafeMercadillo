@@ -1,6 +1,5 @@
 import { actualizarEstado } from '../modelos/estado.js';
 import { faqs } from '../modelos/datos-locales.js';
-import { mostrarMensaje } from './mensajes.js';
 
 function preguntaCoincide([categoria, titulo, respuesta], consulta, filtro) {
   return (!filtro || categoria === filtro) && `${titulo} ${respuesta}`.toLowerCase().includes(consulta.toLowerCase());
@@ -16,8 +15,4 @@ export function filtrarAyuda(categoria) {
 
 export function restablecerAyuda() {
   actualizarEstado({ helpCategory: '' });
-}
-
-export function enviarContacto() {
-  mostrarMensaje('Mensaje de prueba registrado. No se ha enviado ningún correo.');
 }

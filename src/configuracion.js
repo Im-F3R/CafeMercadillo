@@ -23,6 +23,9 @@ export const PAGINAS = {
   favoritos: 'Mis favoritos',
   nosotros: 'Nuestra historia',
   ayuda: 'Ayuda y contacto',
+  incidencias: 'Mis incidencias',
+  soporte: 'Panel de soporte',
+  equipo: 'Equipo de soporte',
 };
 
 export const TIENDA = {
@@ -30,4 +33,12 @@ export const TIENDA = {
   costoEnvio: 3.5,
   productosPorPagina: 9,
   metodoTarjeta: 'TARJDEMO',
+};
+
+export const SOPORTE = {
+  categorias: ['Compras', 'Envíos', 'Pagos', 'Cuenta', 'Otro'],
+  estados: ['Abierta', 'En atención', 'Esperando al usuario', 'Resuelta'],
+  rolesTecnicos: ['SOPORTE', 'ADMIN'],
+  funcionCorreo: 'soporte-notificaciones',
+  actualizarBandejaCadaMs: 60000,
 };

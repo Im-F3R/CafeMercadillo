@@ -393,6 +393,11 @@ export const faqs = [
   ],
   [
     'Cuenta',
+    '¿Cómo contacto a soporte?',
+    'Inicia sesión y completa el formulario «Escribe a soporte» en esta página. Recibirás un número de incidencia (por ejemplo, INC-000123) y un correo cuando el equipo responda. Puedes seguir la conversación desde Mi cuenta → Mis incidencias.',
+  ],
+  [
+    'Cuenta',
     'Términos y privacidad de la demostración',
     'La tienda no realiza ventas reales. Carrito, perfil, direcciones y pedidos se almacenan en Supabase y se asocian a tu cuenta. La autenticación utiliza Supabase Auth.',
   ],

@@ -29,7 +29,8 @@ src/
 public/                   plantilla index.html, css/, imagenes/ (WebP), favicon
 servidor/                 servidor estático local (configuración, rutas, modelo, vista, controlador)
 scripts/                  compilación con esbuild y prerender
-tests/                    PostgreSQL (PGlite), interfaz React (JSDOM) y páginas generadas
+tests/                    PostgreSQL (PGlite), soporte, correos, interfaz React (JSDOM) y páginas generadas
+supabase/functions/       Edge Function soporte-notificaciones (correos con Brevo)
 database/, supabase/      esquema, catálogo y migraciones
 ```
 
@@ -44,6 +45,10 @@ tienda_cuenta devuelve exclusivamente perfil, favoritos, direcciones, carrito, p
 El checkout exige cuenta y calcula precios y existencias en PostgreSQL. Pedido, detalle, orden de cobro, pago pendiente y descuento de stock se registran en una transacción. Una clave de solicitud evita duplicados al reintentar. El pedido conserva nombres y precios aunque cambie el catálogo.
 
 La configuración de src/configuracion.js es pública y no contiene claves administrativas. .env* y .vercel no se publican ni versionan. Las antiguas cuentas locales no se migran: el acceso utiliza Supabase Auth.
+
+## Soporte
+
+Los clientes crean incidencias (`INC-000123`) desde Ayuda y las siguen en Mis incidencias; el rol SOPORTE las atiende en el Panel de soporte y ADMIN gestiona los roles. Los avisos por correo salen de la Edge Function `soporte-notificaciones` con Brevo. Funcionamiento, seguridad y activación: [SOPORTE.md](SOPORTE.md).
 
 ## Base de datos
 

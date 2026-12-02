@@ -66,3 +66,31 @@ export function Casilla({ nombre, children }) {
     </label>
   );
 }
+
+export function AreaTexto({ etiqueta, nombre, requerido = true, minimo, maximo = 2000, ayuda, className, ...atributos }) {
+  const { id, error, descritoPor, limpiar } = useDescripcionCampo(nombre, ayuda);
+  return (
+    <label className={className}>
+      {etiqueta}
+      <textarea id={id} name={nombre} required={requerido} minLength={minimo} maxLength={maximo}
+        aria-describedby={descritoPor} aria-invalid={error ? 'true' : undefined} onInput={limpiar} {...atributos} />
+      {ayuda && <span id={`${id}-hint`} className="field-hint">{ayuda}</span>}
+      <MensajeError id={`${id}-error`} mensaje={error} />
+    </label>
+  );
+}
+
+export function Seleccion({ etiqueta, nombre, opciones, vacio, requerido = true, className, ...atributos }) {
+  const { id, error, descritoPor, limpiar } = useDescripcionCampo(nombre);
+  return (
+    <label className={className}>
+      {etiqueta}
+      <select id={id} name={nombre} required={requerido} aria-describedby={descritoPor}
+        aria-invalid={error ? 'true' : undefined} onChange={limpiar} {...atributos}>
+        {vacio !== undefined && <option value="">{vacio}</option>}
+        {opciones.map((opcion) => <option key={opcion} value={opcion}>{opcion}</option>)}
+      </select>
+      <MensajeError id={`${id}-error`} mensaje={error} />
+    </label>
+  );
+}

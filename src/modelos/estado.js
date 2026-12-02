@@ -15,6 +15,7 @@ export const estado = {
   filters: crearFiltrosIniciales(), filtrosAbiertos: null, favoritoPendiente: null,
   returnTo: almacenamiento()?.getItem('mercadillo-retorno') || 'cuenta',
   products: [...productosLocales], metodosPago: [], catalogoRemoto: false,
+  soporte: { roles: [], sinLeerCliente: 0, sinLeerSoporte: 0 },
   mensaje: { texto: '', visible: false, id: 0 }, anuncio: '',
 };
 
@@ -35,7 +36,10 @@ export function suscribir(oyente) {
 export const obtenerVersion = () => version;
 
 export function reiniciarDatosCuenta() {
-  actualizarEstado({ profile: null, favorites: [], cart: [], orders: [], addresses: [], lastOrder: null });
+  actualizarEstado({
+    profile: null, favorites: [], cart: [], orders: [], addresses: [], lastOrder: null,
+    soporte: { roles: [], sinLeerCliente: 0, sinLeerSoporte: 0 },
+  });
 }
 
 export function reiniciarNavegacion() {
