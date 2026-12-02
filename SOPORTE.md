@@ -21,7 +21,7 @@ Los contadores de mensajes sin leer aparecen en el icono de cuenta y en el menú
 
 ## Correos (cola con reintentos)
 
-Crear una incidencia o responder registra un aviso en `soporte_notificacion`. La web llama a la Edge Function `soporte-notificar`, que reclama los avisos pendientes, envía cada correo con Brevo y anota el resultado. Si Brevo falla, el aviso queda como `fallida` y se reintenta en las siguientes llamadas (hasta 5 intentos, con espera creciente), sin repetir los destinatarios a los que ya llegó.
+Crear una incidencia o responder registra un aviso en `soporte_notificacion`. La web llama a la Edge Function `soporte-notificaciones`, que reclama los avisos pendientes, envía cada correo con Brevo y anota el resultado. Si Brevo falla, el aviso queda como `fallida` y se reintenta en las siguientes llamadas (hasta 5 intentos, con espera creciente), sin repetir los destinatarios a los que ya llegó.
 
 ## Activación (una sola vez)
 
@@ -32,17 +32,18 @@ No modifica las tablas existentes (`create table if not exists`); añade índice
 
 ### 2. Desplegar la Edge Function
 
-Opción A, desde el panel de Supabase:
+Opción A, desde el panel de Supabase (la función `soporte-notificaciones` ya existe en el proyecto):
 
-1. **Edge Functions → Deploy a new function → Via Editor**.
-2. Nombre: `soporte-notificar`.
-3. Sustituye el código de ejemplo por el de `supabase/functions/soporte-notificar/index.ts` y pulsa **Deploy function**.
-4. En los detalles de la función desactiva **Enforce JWT Verification** (Verify JWT). La función no recibe datos del navegador y la clave publicable nueva no es un JWT.
+1. **Edge Functions → soporte-notificaciones → Code**.
+2. Borra todo el código del editor, pega el de `supabase/functions/soporte-notificaciones/index.ts` y pulsa **Deploy updates**. Si el editor tiene más archivos además de `index.ts`, elimínalos: esta versión no los usa.
+3. En **Details**, desactiva **Enforce JWT Verification** (Verify JWT) y guarda. La función no recibe datos del navegador y la clave publicable nueva no es un JWT.
+
+Si la función no existiera: **Deploy a new function → Via Editor**, con el nombre `soporte-notificaciones` y los mismos pasos 2 y 3.
 
 Opción B, con la CLI de Supabase:
 
 ```bash
-supabase functions deploy soporte-notificar --project-ref ocprgekkwykgvghrsfrd --no-verify-jwt
+supabase functions deploy soporte-notificaciones --project-ref ocprgekkwykgvghrsfrd --no-verify-jwt
 ```
 
 ### 3. Secretos de la función
@@ -65,8 +66,8 @@ Los roles ya existen (`CLIENTE`, `ADMIN`, `SOPORTE`). Un administrador puede asi
 
 1. Con una cuenta de cliente, envía una consulta desde Ayuda.
 2. Revisa el correo de los técnicos (y la carpeta de spam la primera vez).
-3. En Supabase → **Edge Functions → soporte-notificar → Logs** se ve cada ejecución; en la tabla `soporte_notificacion`, el estado y el error de cada aviso.
+3. En Supabase → **Edge Functions → soporte-notificaciones → Logs** se ve cada ejecución; en la tabla `soporte_notificacion`, el estado y el error de cada aviso.
 
 ### Opcional: reintentos automáticos
 
-Sin tareas programadas, los avisos fallidos se reintentan cuando alguien vuelve a usar el soporte. Para reintentar cada 5 minutos aunque nadie escriba, activa las extensiones `pg_cron` y `pg_net` (Database → Extensions) y programa una llamada a `https://ocprgekkwykgvghrsfrd.supabase.co/functions/v1/soporte-notificar` con método POST.
+Sin tareas programadas, los avisos fallidos se reintentan cuando alguien vuelve a usar el soporte. Para reintentar cada 5 minutos aunque nadie escriba, activa las extensiones `pg_cron` y `pg_net` (Database → Extensions) y programa una llamada a `https://ocprgekkwykgvghrsfrd.supabase.co/functions/v1/soporte-notificaciones` con método POST.

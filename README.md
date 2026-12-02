@@ -30,7 +30,7 @@ public/                   plantilla index.html, css/, imagenes/ (WebP), favicon
 servidor/                 servidor estático local (configuración, rutas, modelo, vista, controlador)
 scripts/                  compilación con esbuild y prerender
 tests/                    PostgreSQL (PGlite), soporte, correos, interfaz React (JSDOM) y páginas generadas
-supabase/functions/       Edge Function soporte-notificar (correos con Brevo)
+supabase/functions/       Edge Function soporte-notificaciones (correos con Brevo)
 database/, supabase/      esquema, catálogo y migraciones
 ```
 
@@ -48,7 +48,7 @@ La configuración de src/configuracion.js es pública y no contiene claves admin
 
 ## Soporte
 
-Los clientes crean incidencias (`INC-000123`) desde Ayuda y las siguen en Mis incidencias; el rol SOPORTE las atiende en el Panel de soporte y ADMIN gestiona los roles. Los avisos por correo salen de la Edge Function `soporte-notificar` con Brevo. Funcionamiento, seguridad y activación: [SOPORTE.md](SOPORTE.md).
+Los clientes crean incidencias (`INC-000123`) desde Ayuda y las siguen en Mis incidencias; el rol SOPORTE las atiende en el Panel de soporte y ADMIN gestiona los roles. Los avisos por correo salen de la Edge Function `soporte-notificaciones` con Brevo. Funcionamiento, seguridad y activación: [SOPORTE.md](SOPORTE.md).
 
 ## Base de datos
 

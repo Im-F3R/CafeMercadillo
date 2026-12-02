@@ -332,7 +332,7 @@ async function probarSoporteCliente(simulado) {
   const [creacion] = llamadasSoporte(simulado, 'soporte_crear_incidencia');
   assert.equal(creacion.parametros.p_datos.categoria, 'Envíos');
   assert.match(creacion.parametros.p_datos.solicitud, /^[0-9a-f-]{36}$/);
-  assert.deepEqual(simulado.invocaciones, ['soporte-notificar'], 'avisa a soporte por correo');
+  assert.deepEqual(simulado.invocaciones, ['soporte-notificaciones'], 'avisa a soporte por correo');
   assert.match(documento.querySelector('#contacto').textContent, /Recibimos tu consulta INC-000001/);
   assert.equal(documento.querySelector('#contacto a').getAttribute('href'), 'incidencias.html?n=INC-000001');
   assert.equal(documento.querySelector('[aria-label^="Mi cuenta, 1"]').getAttribute('href'), 'incidencias.html');

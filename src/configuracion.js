@@ -39,6 +39,6 @@ export const SOPORTE = {
   categorias: ['Compras', 'Envíos', 'Pagos', 'Cuenta', 'Otro'],
   estados: ['Abierta', 'En atención', 'Esperando al usuario', 'Resuelta'],
   rolesTecnicos: ['SOPORTE', 'ADMIN'],
-  funcionCorreo: 'soporte-notificar',
+  funcionCorreo: 'soporte-notificaciones',
   actualizarBandejaCadaMs: 60000,
 };

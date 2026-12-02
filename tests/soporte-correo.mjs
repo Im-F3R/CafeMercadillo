@@ -1,6 +1,6 @@
 // Prueba la Edge Function de correos con Supabase y Brevo simulados (no envía nada real).
 import assert from 'node:assert/strict';
-import { procesarCola, crearCorreo, manejarSolicitud, configuracionDesde } from '../supabase/functions/soporte-notificar/index.ts';
+import { procesarCola, crearCorreo, manejarSolicitud, configuracionDesde } from '../supabase/functions/soporte-notificaciones/index.ts';
 
 const BASE = { categoria: 'Envíos', estado: 'Abierta', nombre: 'Ana <b>Prueba</b>', mensaje: 'No llega <script>alert(1)</script>', ya_enviados: 0 };
 const LOTE = [

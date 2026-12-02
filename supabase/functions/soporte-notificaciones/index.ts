@@ -1,4 +1,4 @@
-// Edge Function «soporte-notificar»: procesa la cola public.soporte_notificacion y envía los correos con Brevo.
+// Edge Function «soporte-notificaciones»: procesa la cola public.soporte_notificacion y envía los correos con Brevo.
 // La web la llama después de crear una incidencia o de responder; también puede llamarse periódicamente.
 // No recibe datos del navegador: lee la cola con la clave de servicio, así que nadie puede usarla para enviar correos arbitrarios.
 // Secretos necesarios (Edge Functions → Secrets): BREVO_API_KEY y CORREO_SOPORTE. Opcional: SITIO_URL.
