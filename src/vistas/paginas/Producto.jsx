@@ -137,7 +137,7 @@ function Compra({ producto }) {
           <button className="btn" type="button" data-action="add-detail" disabled={!calculo.puedeComprar || ocupado} onClick={agregar}>Añadir al carrito →</button>
           <BotonFavorito producto={producto} compacto={false} />
         </div>
-        <p className="demo-note">Envíos nacionales · Producto seleccionado · Compra de demostración</p>
+        <p className="demo-note">Envíos nacionales · Producto seleccionado</p>
       </div>
     </section>
   );
@@ -189,7 +189,7 @@ function PerfilCafe() {
   return (
     <section className="section">
       <h2>Perfil del café</h2>
-      <p className="demo-note">Intensidad de 1 a 10: 1 es baja y 10 es alta. Valores ilustrativos de demostración.</p>
+      <p className="demo-note">Intensidad de 1 a 10: 1 es baja y 10 es alta. Valores orientativos.</p>
       <div className="coffee-profile">{PERFIL_CAFE.map(([n, v]) => <PuntuacionCafe key={n} nombre={n} valor={v} />)}</div>
     </section>
   );
@@ -230,7 +230,7 @@ function FormularioOpinion({ producto, alGuardar }) {
         <CampoTexto etiqueta="Nombre" nombre="name" maxLength={80} />
         <label>Valoración<select name="rating">{[5, 4, 3, 2, 1].map((n) => <option key={n}>{n}</option>)}</select></label>
         <CampoTexto etiqueta="Tu opinión" nombre="review" multilinea maxLength={500} />
-        <button className="btn full" disabled={formulario.enviando}>Guardar opinión de demostración</button>
+        <button className="btn full" disabled={formulario.enviando}>Guardar opinión</button>
       </form>
     </FormularioContexto.Provider>
   );

@@ -10,7 +10,7 @@ export const crearFiltrosIniciales = () => ({
 const almacenamiento = () => (typeof window === 'undefined' ? null : window.sessionStorage);
 
 export const estado = {
-  cart: [], favorites: [], profile: null, orders: [], addresses: [], lastOrder: null,
+  cart: [], favorites: [], profile: null, orders: [], addresses: [], savedCards: [], lastOrder: null,
   authTab: 'login', orderFilter: 'Todos', helpCategory: '', page: 1, sort: 'recommended',
   filters: crearFiltrosIniciales(), filtrosAbiertos: null, favoritoPendiente: null,
   returnTo: almacenamiento()?.getItem('mercadillo-retorno') || 'cuenta',
@@ -37,7 +37,7 @@ export const obtenerVersion = () => version;
 
 export function reiniciarDatosCuenta() {
   actualizarEstado({
-    profile: null, favorites: [], cart: [], orders: [], addresses: [], lastOrder: null,
+    profile: null, favorites: [], cart: [], orders: [], addresses: [], savedCards: [], lastOrder: null,
     soporte: { roles: [], sinLeerCliente: 0, sinLeerSoporte: 0 },
   });
 }

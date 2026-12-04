@@ -6,7 +6,7 @@ export const LIMITE_INTENTOS = 'Has realizado demasiados intentos. Espera un min
 export const MENSAJES_REGISTRO = {
   over_email_send_rate_limit: 'El servicio alcanzó el límite de envío de correos. Espera unos minutos antes de volver a intentarlo.',
   email_address_invalid: 'El servicio de acceso rechazó esta dirección de correo. Revisa que esté escrita correctamente.',
-  email_address_not_authorized: 'El servicio de correo no tiene autorizado enviar a esta dirección. Contacta al administrador de la demostración.',
+  email_address_not_authorized: 'El servicio de correo no tiene autorizado enviar a esta dirección. Contacta al administrador de la tienda.',
   over_request_rate_limit: LIMITE_INTENTOS,
   user_already_exists: 'No se puede crear la cuenta porque este correo ya está registrado. Inicia sesión con tu contraseña.',
   email_exists: 'No se puede crear la cuenta porque este correo ya está registrado. Inicia sesión con tu contraseña.',
@@ -18,7 +18,7 @@ export const MENSAJES_ACCESO = {
   usuario_inexistente: 'El usuario no existe. No hay ninguna cuenta registrada con este correo; selecciona «Crear cuenta» para registrarte.',
   contrasena_incorrecta: 'La contraseña es incorrecta. Revísala e inténtalo nuevamente o usa «¿Olvidaste tu contraseña?».',
   invalid_credentials: 'El correo o la contraseña son incorrectos. Revisa tus datos e inténtalo nuevamente.',
-  email_not_confirmed: 'Esta cuenta tiene pendiente la confirmación. Contacta al administrador de la demostración para habilitarla.',
+  email_not_confirmed: 'Esta cuenta tiene pendiente la confirmación. Contacta al administrador de la tienda para habilitarla.',
   over_request_rate_limit: LIMITE_INTENTOS,
   user_banned: 'Esta cuenta no está habilitada. Contacta al administrador.',
   predeterminado: 'No se pudo conectar con el servicio de acceso. Inténtalo nuevamente en unos momentos.',

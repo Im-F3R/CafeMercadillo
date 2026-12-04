@@ -9,10 +9,11 @@ export function perfilVista(p) {
 }
 
 export function direccionVista(d) {
-  return { code: d.dir_codigo__, province: d.dir_provincia__, city: d.dir_ciudad__, address: d.dir_calle_principal__, reference: d.dir_referencia__ || '' };
+  return { code: d.dir_codigo__, province: d.dir_provincia__, city: d.dir_ciudad__, address: d.dir_calle_principal__, reference: d.dir_referencia__ || '', isDefault: Boolean(d.dir_predeterminada) };
 }
 
 export function nombreMetodoPago(codigo) {
+  if (codigo === 'TARJDEMO') return 'Tarjeta de crédito o débito';
   return estado.metodosPago.find((m) => m.met_codigo__ === codigo)?.met_nombre__ || 'Pendiente';
 }
 
@@ -42,6 +43,7 @@ export async function cargarCuentaRemota() {
     profile: perfil,
     favorites: datos.favoritos.map(idProducto),
     addresses: datos.direcciones.map(direccionVista),
+    savedCards: datos.tarjetas || [],
     cart: datos.carrito.map((c) => lineaDesdeVariante(c.pre_codigo__, Number(c.dca_cantidad__))).filter(Boolean),
     orders: datos.pedidos.map((o) => pedidoVista(o, perfil.email)),
   });

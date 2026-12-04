@@ -1,5 +1,6 @@
 
-// Simulación académica: los datos de tarjeta se validan en el navegador y nunca se envían ni se guardan.
+// Checkout sin pasarela: el PAN y el CVV se validan en memoria y nunca se envían ni se guardan.
+// El usuario puede guardar únicamente una referencia visual (marca, últimos cuatro, tipo y vencimiento).
 
 export const MARCAS_TARJETA = [
   { nombre: 'Visa', patron: /^4/, longitudes: [13, 16, 19], cvv: 3 },

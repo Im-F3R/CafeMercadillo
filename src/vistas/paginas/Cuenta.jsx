@@ -3,7 +3,8 @@ import { useEstado } from '../hooks/useEstado.js';
 import { useAccion } from '../hooks/useAccion.js';
 import { useFormulario, FormularioContexto } from '../hooks/useFormulario.js';
 import { accesoRemoto, cambiarPestanaAcceso, recuperarContrasena, guardarNuevaContrasena } from '../../controladores/acceso.js';
-import { guardarPerfil, guardarDireccion, eliminarDireccion } from '../../controladores/cuenta.js';
+import { guardarPerfil, guardarDireccion, eliminarDireccion, predeterminarDireccion } from '../../controladores/cuenta.js';
+import { TarjetasGuardadas } from '../componentes/TarjetasGuardadas.jsx';
 import { enfocar } from '../../controladores/mensajes.js';
 import { Boton } from '../componentes/Enlace.jsx';
 import { Migas } from '../componentes/Migas.jsx';
@@ -55,12 +56,12 @@ export function Acceso() {
             <Campo etiqueta="Correo electrónico" nombre="email" tipo="email" />
             <Campo etiqueta="Contraseña" nombre="password" tipo="password" autoComplete={iniciando ? 'current-password' : 'new-password'} />
             {!iniciando && <Campo etiqueta="Confirmar contraseña" nombre="confirm" tipo="password" autoComplete="new-password" />}
-            {!iniciando && <Casilla nombre="terms">Acepto los términos de esta demostración.</Casilla>}
+            {!iniciando && <Casilla nombre="terms">Acepto los términos de uso y privacidad.</Casilla>}
             <button className="btn full" disabled={formulario.enviando}>{iniciando ? 'Iniciar sesión' : 'Crear cuenta'}</button>
           </form>
         </FormularioContexto.Provider>
         {iniciando && <button className="chip recovery-button" type="button" disabled={recuperando} onClick={recuperar}>¿Olvidaste tu contraseña?</button>}
-        <p className="demo-note">Demostración académica. Crea tu cuenta con una contraseña de al menos 6 caracteres. Las compras y los pagos son de prueba.</p>
+        <p className="demo-note">Crea tu cuenta con una contraseña de al menos 6 caracteres.</p>
       </div>
     </div>
   );
@@ -107,12 +108,15 @@ function FormularioPerfil({ profile }) {
 
 function DireccionGuardada({ direccion, indice, alEditar }) {
   const [eliminar, eliminando] = useAccion(() => eliminarDireccion(indice));
+  const [predeterminar, guardando] = useAccion(() => predeterminarDireccion(direccion.code));
   const etiqueta = `${direccion.address}, ${direccion.city}`;
   return (
     <article className="panel order">
       <h3>{direccion.address}</h3>
+      {direccion.isDefault && <p className="status">Predeterminada</p>}
       <p>{direccion.city} · {direccion.reference}</p>
       <div className="buttons">
+        {!direccion.isDefault && <button className="btn secondary" type="button" disabled={guardando || eliminando} onClick={predeterminar}>Usar como predeterminada</button>}
         <button className="btn secondary" type="button" aria-label={`Editar dirección ${etiqueta}`} onClick={() => alEditar(indice)}>Editar</button>
         <button className="btn secondary" type="button" disabled={eliminando} aria-label={`Eliminar dirección ${etiqueta}`} onClick={eliminar}>Eliminar</button>
       </div>
@@ -132,10 +136,11 @@ function FormularioDireccion({ inicial, alTerminar }) {
       <form ref={formRef} className="panel spaced-panel" id="address-form" noValidate onSubmit={formulario.alEnviar}>
         <input type="hidden" name="index" value={valores.index} />
         <div className="fields">
-          <Campo etiqueta="Dirección" nombre="address" value={valores.address} autoFocus onChange={(e) => cambiar({ address: e.target.value })} />
+          <Campo etiqueta="Dirección" nombre="address" maxLength={120} value={valores.address} autoFocus onChange={(e) => cambiar({ address: e.target.value })} />
           <Ubicacion provincia={valores.province} ciudad={valores.city} alCambiar={cambiar} />
-          <Campo etiqueta="Referencia" nombre="reference" requerido={false} value={valores.reference} onChange={(e) => cambiar({ reference: e.target.value })} />
+          <Campo etiqueta="Referencia" nombre="reference" requerido={false} maxLength={60} value={valores.reference} onChange={(e) => cambiar({ reference: e.target.value })} />
         </div>
+        <label className="saved-option"><input type="checkbox" name="defaultAddress" defaultChecked={valores.isDefault} />Usar como dirección predeterminada</label>
         <button className="btn full" disabled={formulario.enviando}>Guardar dirección</button>
       </form>
     </FormularioContexto.Provider>
@@ -167,7 +172,7 @@ export function Cuenta({ direcciones = false }) {
       <h1 className="page-title">Hola, {profile.name}.</h1>
       <div className="account">
         <MenuCuenta activa={direcciones ? 'direcciones' : 'cuenta'} />
-        <div>{direcciones ? <Direcciones /> : <FormularioPerfil profile={profile} />}</div>
+        <div key={profile.code}>{direcciones ? <Direcciones /> : <><FormularioPerfil profile={profile} /><TarjetasGuardadas /></>}</div>
       </div>
     </div>
   );

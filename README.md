@@ -50,6 +50,18 @@ La configuración de src/configuracion.js es pública y no contiene claves admin
 
 Los clientes crean incidencias (`INC-000123`) desde Ayuda y las siguen en Mis incidencias; el rol SOPORTE las atiende en el Panel de soporte y ADMIN gestiona los roles. Los avisos por correo salen de la Edge Function `soporte-notificaciones` con Brevo. Funcionamiento, seguridad y activación: [SOPORTE.md](SOPORTE.md).
 
+## Direcciones y tarjetas de la cuenta
+
+La migración `20261204103416_direcciones_y_tarjetas_guardadas.sql` añade `direccion.dir_predeterminada` y `tarjeta_guardada`. Se aplica antes de publicar la interfaz. Es compatible con el cliente anterior; ambas webs comparten Supabase. Los índices parciales garantizan una sola predeterminada por usuario y las operaciones bloquean su fila de usuario para serializar los cambios.
+
+El checkout carga la dirección predeterminada (o la primera disponible), permite elegir otra y reutiliza su identificador. Editar sus campos durante el checkout prepara una nueva dirección, que se guarda junto con el pedido. El resumen conserva la dirección original del pedido aunque después se edite la libreta. Las direcciones vinculadas a pedidos no se eliminan. La primera dirección es predeterminada automáticamente; al eliminar una predeterminada sin pedidos se elige otra.
+
+El guardado de tarjeta requiere marcar una casilla desactivada por defecto. Solo se persisten marca, últimos cuatro dígitos, tipo y vencimiento; nunca PAN, CVV ni nombre del titular. Se pueden elegir, predeterminar y eliminar desde Mi cuenta. Estas referencias son para el checkout sin pasarela: **no son tokens bancarios ni permiten cobros reales**. Una integración bancaria futura deberá usar el proveedor para tokenizar, validar la titularidad y confirmar cargos; no debe reutilizar estas referencias como autorizaciones.
+
+El acceso a las referencias está limitado a `tienda_cuenta` y `tienda_operacion`, con identificación mediante `auth.uid()` y comprobación de propietario. La tabla tiene RLS y no concede acceso directo al navegador. Los auxiliares viven en `tienda_privado`, sin permisos públicos. Pedido, nueva dirección, tarjeta opcional y stock se guardan en una transacción idempotente; un fallo revierte todos los cambios.
+
+Se retiraron los rótulos de demostración de la interfaz y los testimonios ficticios de portada. El checkout y el estado de pedido siguen indicando que no hay cargos bancarios. `tests/cuenta-base-datos.cjs` verifica permisos entre cuentas, direcciones predeterminadas, reutilización, historial, consentimiento, tarjetas vencidas e idempotencia; `tests/interfaz.prueba.jsx` verifica selección automática, cambios de selector y ausencia de PAN/CVV en las solicitudes.
+
 ## Base de datos
 
 Las migraciones database/002-integracion-tienda.sql y database/003-restringir-trigger.sql ya se aplicaron al proyecto existente de 23 tablas. Dependen del esquema original y de la vinculación previa con Auth.

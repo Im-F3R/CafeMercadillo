@@ -16,7 +16,7 @@ const ETAPAS = ['Recibido', 'Preparando', 'Enviado', 'Entregado'];
 const ESTADOS_POR_FILTRO = { Todos: null, 'En proceso': ['Recibido', 'Preparando'], Enviados: ['Enviado'], Entregados: ['Entregado'] };
 
 export function estadoPagoVisible(estado) {
-  return estado === 'SIMULADO' ? 'Aprobado en simulación · Sin cargo real' : estado || 'PENDIENTE';
+  return estado === 'SIMULADO' ? 'Registrado · Sin cargo bancario' : estado || 'PENDIENTE';
 }
 
 function productoDeItem(item) {
@@ -69,7 +69,6 @@ export function DetallePedido({ pedido }) {
       {pedido.items.map((item, i) => <ItemPedido key={i} item={item} />)}
       <div className="sumrow"><span>Dirección</span><span>{pedido.address}, {pedido.city}</span></div>
       <div className="sumrow total"><span>Total</span><span>{formatearPrecio(pedido.total)}</span></div>
-      <p className="demo-note">Pedido de demostración. No se ha realizado ningún cobro.</p>
     </div>
   );
 }
@@ -100,7 +99,7 @@ function ListaPedidos({ pedidos, filtro }) {
         ))}
       </div>
       {filtrados.length ? filtrados.map((p) => <ResumenPedido key={p.number} pedido={p} />) : (
-        <Vacio titulo="No hay pedidos en esta sección" texto="Tus pedidos aparecerán aquí cuando completes una compra de prueba.">
+        <Vacio titulo="No hay pedidos en esta sección" texto="Tus pedidos aparecerán aquí cuando completes una compra.">
           <Boton ruta="tienda">Explorar productos</Boton>
         </Vacio>
       )}

@@ -5,7 +5,7 @@ import { operacionRemota } from '../modelos/cuenta.js';
 import { guardarPendiente } from '../modelos/estado.js';
 import {
   soloDigitos, detectarMarca, formatearNumeroTarjeta, formatearVencimiento,
-  resultadoSimulacionTarjeta, ultimosDigitos,
+  resultadoSimulacionTarjeta, ultimosDigitos, errorVencimiento,
 } from '../modelos/tarjeta.js';
 import { CORREO_VALIDO } from './validacion.js';
 import { irA, solicitarSesion } from './navegacion.js';
@@ -15,6 +15,7 @@ let solicitudPedido = null;
 export const PASO_POR_CAMPO = {
   province: 'entrega', city: 'entrega', address: 'entrega', reference: 'entrega', delivery: 'entrega',
   payment: 'pago', terms: 'pago', cardName: 'pago', cardNumber: 'pago', cardExpiry: 'pago', cardCvv: 'pago',
+  savedCard: 'pago', cardType: 'pago', saveCard: 'pago', savedAddress: 'entrega', defaultAddress: 'entrega',
 };
 
 const FORMATEADORES_TARJETA = {
@@ -49,14 +50,6 @@ export function vistaPreviaTarjeta({ cardName, cardNumber, cardExpiry }) {
   };
 }
 
-export function direccionGuardada(codigo) {
-  const direccion = estado.addresses.find((item) => item.code === codigo);
-  return {
-    province: direccion?.province || '', city: direccion?.city || '',
-    address: direccion?.address || '', reference: direccion?.reference || '',
-  };
-}
-
 export function datosDeEntregaValidos(datos) {
   return CORREO_VALIDO.test(datos.email) && /^\d{10}$/.test(datos.phone) && Boolean(provinceCities[datos.province]?.includes(datos.city));
 }
@@ -65,8 +58,25 @@ function datosPedido(datos, simulacion) {
   return {
     solicitud: solicitudPedido, nombre: `${datos.name} ${datos.surname}`.trim(), telefono: datos.phone,
     provincia: datos.province, ciudad: datos.city, direccion: datos.address, referencia: datos.reference,
-    metodo: datos.payment, simulacion,
+    metodo: datos.payment, simulacion, direccion_codigo: datos.savedAddress || null,
+    direccion_predeterminada: datos.defaultAddress === 'on', tarjeta_codigo: datos.savedCard || null,
+    guardar_tarjeta: !datos.savedCard && datos.saveCard === 'on',
+    ...(!datos.savedCard && datos.saveCard === 'on' ? { tarjeta: referenciaTarjeta(datos) } : {}),
   };
+}
+
+function referenciaTarjeta(datos) {
+  const [mes, anio] = datos.cardExpiry.split('/').map(Number);
+  return { marca: detectarMarca(datos.cardNumber)?.nombre, ultimos: ultimosDigitos(datos.cardNumber),
+    mes, anio: 2000 + anio, tipo: datos.cardType || 'Crédito' };
+}
+
+function tarjetaGuardada(codigo) {
+  const tarjeta = estado.savedCards.find((item) => item.codigo === codigo);
+  if (!tarjeta) throw new Error('Selecciona una tarjeta de tu cuenta');
+  const error = errorVencimiento(`${String(tarjeta.mes).padStart(2, '0')}/${String(tarjeta.anio).slice(-2)}`);
+  if (error) throw new Error(`${error} Usa una nueva tarjeta.`);
+  return tarjeta;
 }
 
 function comprobanteTarjeta(numero) {
@@ -78,14 +88,15 @@ function rechazarPago(motivo) {
 }
 
 async function registrarPedido(datos) {
+  const comprobante = datos.savedCard ? tarjetaGuardada(datos.savedCard) : comprobanteTarjeta(datos.cardNumber);
   const resultado = await operacionRemota('pedido', datosPedido(datos, 'APROBADO'));
   solicitudPedido = null;
-  guardarPendiente('comprobante', comprobanteTarjeta(datos.cardNumber));
+  guardarPendiente('comprobante', { marca: comprobante.marca, ultimos: comprobante.ultimos });
   return resultado.pedido;
 }
 
 async function procesarPago(datos) {
-  const simulacion = resultadoSimulacionTarjeta(datos.cardNumber);
+  const simulacion = datos.savedCard ? { estado: 'APROBADO' } : resultadoSimulacionTarjeta(datos.cardNumber);
   if (simulacion.estado === 'RECHAZADO') rechazarPago(simulacion.motivo);
   solicitudPedido ||= crypto.randomUUID();
   const pedido = await registrarPedido(datos);

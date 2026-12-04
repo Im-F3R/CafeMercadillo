@@ -1449,3 +1449,7 @@ footer {
   gap: 8px;
 }
 .account-menu .menu-badge { flex-shrink: 0; margin-left: 0; }
+
+.saved-option { display: flex; align-items: flex-start; gap: .6rem; margin-block: 1rem; }
+.saved-option input { width: auto; margin-top: .25rem; flex-shrink: 0; }
+#checkout-form select { width: 100%; min-width: 0; }

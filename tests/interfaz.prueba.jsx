@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '../src/vistas/App.jsx';
-import { estado, actualizarEstado } from '../src/modelos/estado.js';
+import { estado, actualizarEstado, reiniciarDatosCuenta } from '../src/modelos/estado.js';
+import { cargarCuentaRemota } from '../src/modelos/cuenta.js';
 import { obtenerRuta } from '../src/modelos/rutas.js';
 import { establecerFabricaCliente } from '../src/modelos/supabase.js';
 import { lineaDesdeVariante } from '../src/modelos/catalogo.js';
@@ -79,7 +80,7 @@ function crearCliente(simulado) {
       if (nombre === 'tienda_opiniones') return { data: [{ calificacion: 4, comentario: '<script>alert(1)</script>', fecha: '2026-11-02' }] };
       if (nombre === 'tienda_operacion') return operar(simulado, parametros);
       if (nombre.startsWith('soporte_')) return { data: responderSoporte(simulado, nombre, parametros) };
-      return { data: { perfil: { codigo: 'U1', nombre: 'Cliente', apellido: 'Prueba', correo: CORREO_REGISTRADO, telefono: '0999999999' }, favoritos: simulado.favoritos, direcciones: [], carrito: [], pedidos: simulado.pedidos } };
+      return { data: { perfil: { codigo: 'U1', nombre: 'Cliente', apellido: 'Prueba', correo: CORREO_REGISTRADO, telefono: '0999999999' }, favoritos: simulado.favoritos, direcciones: simulado.direcciones || [], tarjetas: simulado.tarjetas || [], carrito: [], pedidos: simulado.pedidos } };
     },
     functions: { invoke: async (nombre) => { simulado.invocaciones.push(nombre); return { error: null }; } },
     auth: {
@@ -420,11 +421,64 @@ export async function probar() {
   await probarCarritoTrasAcceso(simulado, { email: CORREO_REGISTRADO, password: 'correcta' });
 
   await probarCheckout(simulado);
+  await probarPreferenciasCuenta(simulado);
   desmontar();
   assert.equal(ventana.localStorage.getItem('mercadillo-accounts'), null);
   await probarSoporteCliente(simulado);
   await probarSoporteTecnico(simulado);
   await probarRegistro(cliente, simulado);
+  desmontar();
+  reiniciarDatosCuenta();
+  assert.equal(estado.savedCards.length, 0, 'limpia tarjetas al cerrar la sesión');
   console.log('Interfaz React: usuario inexistente, recuperación en español, tarjeta simulada (validación, rechazo y aprobación sin enviar datos), sin PayPal, encabezado y pie en todas las vistas, imágenes WebP, flujos de cuenta y soporte (consulta, Mis incidencias, panel técnico y equipo) correctos.');
   setTimeout(() => process.exit(0), 10);
+}
+
+async function probarPreferenciasCuenta(simulado) {
+  desmontar();
+  const direccion = (codigo, calle, predeterminada = false) => ({ dir_codigo__: codigo, dir_provincia__: 'Loja', dir_ciudad__: 'Loja', dir_calle_principal__: calle, dir_referencia__: '', dir_predeterminada: predeterminada });
+  simulado.direcciones = [direccion('D1', 'Casa'), direccion('D2', 'Oficina', true)];
+  simulado.tarjetas = [{ codigo: 'T1', marca: 'Visa', ultimos: '4242', mes: 12, anio: 2029, tipo: 'Débito', predeterminada: true }];
+  await cargarCuentaRemota();
+  actualizarEstado({ cart: [lineaDesdeVariante('V0000101', 1)] });
+  await mostrar('checkout');
+  assert.equal(documento.querySelector('[name="savedAddress"]').value, 'D2');
+  assert.equal(documento.querySelector('[name="address"]').value, 'Oficina');
+  assert.equal(documento.querySelector('[name="savedCard"]').value, 'T1');
+  assert.equal(documento.querySelector('[name="cardNumber"]'), null);
+  escribir('[name="savedAddress"]', 'D1');
+  assert.equal(documento.querySelector('[name="address"]').value, 'Casa');
+  escribir('[name="address"]', 'Casa modificada');
+  assert.equal(documento.querySelector('[name="savedAddress"]').value, '', 'editar durante checkout prepara una nueva dirección');
+  escribir('[name="savedAddress"]', 'D2');
+  documento.querySelector('[name="terms"]').checked = true;
+  await enviar('#checkout-form');
+  const ultimoPedido = () => simulado.llamadas.filter((l) => l.parametros?.p_accion === 'pedido').at(-1).parametros.p_datos;
+  assert.equal(ultimoPedido().direccion_codigo, 'D2');
+  assert.equal(ultimoPedido().tarjeta_codigo, 'T1');
+  assert.equal(ultimoPedido().guardar_tarjeta, false);
+
+  desmontar();
+  simulado.direcciones = [direccion('D1', 'Única casa')];
+  await cargarCuentaRemota();
+  actualizarEstado({ cart: [lineaDesdeVariante('V0000101', 1)] });
+  await mostrar('checkout');
+  assert.equal(documento.querySelector('[name="address"]').value, 'Única casa', 'selecciona también una única dirección sin bandera');
+  escribir('[name="savedCard"]', '');
+  assert.equal(documento.querySelector('[name="saveCard"]').checked, false, 'guardar es opcional');
+  rellenarCheckout('4242424242424242');
+  escribir('[name="cardType"]', 'Débito');
+  documento.querySelector('[name="saveCard"]').checked = true;
+  await enviar('#checkout-form');
+  assert.deepEqual(ultimoPedido().tarjeta, { marca: 'Visa', ultimos: '4242', mes: 8, anio: 2029, tipo: 'Débito' });
+  assert(!JSON.stringify(ultimoPedido()).includes('4242424242424242'));
+  assert(!/cardCvv|cardNumber|cardName/.test(JSON.stringify(ultimoPedido())));
+  await mostrar('cuenta');
+  assert.match(documento.querySelector('#mis-tarjetas').parentElement.textContent, /Visa •••• 4242/);
+  await pulsar('[aria-label="Eliminar Visa terminada en 4242"]');
+  assert(simulado.llamadas.some((l) => l.parametros?.p_accion === 'eliminar_tarjeta' && l.parametros.p_datos.codigo === 'T1'));
+  desmontar();
+  simulado.direcciones = [];
+  simulado.tarjetas = [];
+  await cargarCuentaRemota();
 }

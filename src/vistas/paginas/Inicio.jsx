@@ -12,30 +12,12 @@ const BENEFICIOS = [
   ['↗ Envíos nacionales', 'Loja, más cerca de ti'],
 ];
 
-const OPINIONES_PORTADA = [
-  ['María P.', 'Un aroma delicioso. Me recuerda al café que preparábamos en casa.'],
-  ['Andrés V.', 'La selección de productos lojanos es perfecta para regalar.'],
-  ['Daniela R.', 'Una forma muy bonita de disfrutar los sabores de nuestra tierra.'],
-];
-
 function CategoriaPortada({ nombre, imagen }) {
   return (
     <Enlace ruta={`categoria?tipo=${nombre}`} className="category">
       <img src={imgs[imagen]} alt="" loading="lazy" />
       <span>{nombre === 'Tradicionales' ? 'Productos tradicionales' : nombre} ↗</span>
     </Enlace>
-  );
-}
-
-function OpinionPortada({ nombre, texto }) {
-  return (
-    <article className="panel">
-      <div className="stars" aria-hidden="true">★★★★★</div>
-      <p className="rating-text">5 de 5 estrellas</p>
-      <p>“{texto}”</p>
-      <strong>{nombre}</strong>
-      <p className="small-text">Amante del café</p>
-    </article>
   );
 }
 
@@ -99,14 +81,6 @@ export function Inicio() {
         <Historia />
         <SeccionProductos titulo="Los más vendidos" productos={products.slice(4, 8)} />
         <div className="benefits">{BENEFICIOS.map(([t, d]) => <div key={t}><strong>{t}</strong><span>{d}</span></div>)}</div>
-        <section className="section">
-          <div className="center">
-            <div className="eyebrow">MOMENTOS QUE SE COMPARTEN</div>
-            <h2 className="reviews-title">Lo que dicen nuestros clientes</h2>
-            <p className="demo-note">Opiniones ilustrativas para esta demostración.</p>
-          </div>
-          <div className="reviews">{OPINIONES_PORTADA.map(([n, t]) => <OpinionPortada key={n} nombre={n} texto={t} />)}</div>
-        </section>
       </div>
     </>
   );

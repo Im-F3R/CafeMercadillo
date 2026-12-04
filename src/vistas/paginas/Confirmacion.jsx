@@ -26,8 +26,8 @@ export function Confirmacion({ ruta }) {
       <section className="section center">
         <div className="success">✓</div>
         <h1 className="page-title">¡Gracias por tu compra!</h1>
-        <p>Tu pedido de prueba ha sido registrado correctamente.</p>
-        {comprobante && <p className="payment-receipt">Pago aprobado con {comprobante.marca} terminada en {comprobante.ultimos} · Simulación sin cargo real</p>}
+        <p>Tu pedido ha sido registrado correctamente.</p>
+        {comprobante && <p className="payment-receipt">Tarjeta {comprobante.marca} terminada en {comprobante.ultimos} · Sin cargo bancario</p>}
         <div className="eyebrow">PEDIDO #{pedido.number}</div>
       </section>
       <DetallePedido pedido={pedido} />

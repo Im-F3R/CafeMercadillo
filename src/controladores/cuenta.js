@@ -14,7 +14,7 @@ export async function guardarDireccion(datos) {
   if (!provinceCities[datos.province]?.includes(datos.city)) throw new Error('Selecciona una provincia y ciudad válidas');
   await operacionRemota('direccion', {
     codigo: estado.addresses[Number(datos.index)]?.code, provincia: datos.province, ciudad: datos.city,
-    direccion: datos.address, referencia: datos.reference,
+    direccion: datos.address, referencia: datos.reference, predeterminada: datos.defaultAddress === 'on',
   });
   mostrarMensaje('Dirección guardada');
 }
@@ -22,6 +22,16 @@ export async function guardarDireccion(datos) {
 export async function eliminarDireccion(indice) {
   await operacionRemota('eliminar_direccion', { codigo: estado.addresses[indice].code });
   mostrarMensaje('Dirección eliminada');
+}
+
+export async function predeterminarDireccion(codigo) {
+  await operacionRemota('direccion_predeterminada', { codigo });
+  mostrarMensaje('Dirección predeterminada actualizada');
+}
+
+export async function gestionarTarjeta(accion, codigo) {
+  await operacionRemota(accion, { codigo });
+  mostrarMensaje(accion === 'eliminar_tarjeta' ? 'Tarjeta eliminada' : 'Tarjeta predeterminada actualizada');
 }
 
 export function filtrarPedidos(filtro, cantidad) {

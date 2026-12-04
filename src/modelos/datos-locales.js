@@ -369,12 +369,12 @@ export const faqs = [
   [
     'Envíos',
     '¿Cuánto demora el envío?',
-    'En esta demostración se muestra un plazo estimado de 3 a 5 días hábiles. Los plazos reales deben confirmarse antes de publicar la tienda.',
+    'El plazo estimado es de 3 a 5 días hábiles. Consulta con soporte la disponibilidad de entrega a tu dirección.',
   ],
   [
     'Pagos',
     '¿Qué métodos de pago aceptan?',
-    'Aceptamos tarjeta de crédito o débito en modo de simulación: escribe titular, número, vencimiento y CVV de una tarjeta de prueba. Los datos no se guardan y no se realizan cargos reales.',
+    'Puedes seleccionar una tarjeta guardada o ingresar una nueva de crédito o débito. Esta operación no genera cargos bancarios; utiliza datos ficticios. El número completo y el CVV no se envían ni se guardan.',
   ],
   [
     'Compras',
@@ -398,7 +398,7 @@ export const faqs = [
   ],
   [
     'Cuenta',
-    'Términos y privacidad de la demostración',
-    'La tienda no realiza ventas reales. Carrito, perfil, direcciones y pedidos se almacenan en Supabase y se asocian a tu cuenta. La autenticación utiliza Supabase Auth.',
+    'Términos de uso y privacidad',
+    'Tu perfil, direcciones, carrito y pedidos se asocian a tu cuenta. Puedes guardar referencias de tarjetas de forma opcional y eliminarlas desde Mi cuenta. Nunca guardamos el número completo ni el CVV. Los pedidos no generan cargos bancarios.',
   ],
 ];

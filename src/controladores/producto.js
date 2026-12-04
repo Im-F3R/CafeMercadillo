@@ -31,8 +31,8 @@ function textoDisponibilidad(variante) {
 
 function descripcionPrecio(p, presentacion, peso) {
   return p.category === 'Café'
-    ? `Por bolsa de ${peso} · ${presentacion.toLowerCase()} · precio de demostración`
-    : 'Por unidad · precio de demostración';
+    ? `Por bolsa de ${peso} · ${presentacion.toLowerCase()}`
+    : 'Por unidad';
 }
 
 function estadoConVariantes(p, { presentacion, peso, molienda, cantidad }) {

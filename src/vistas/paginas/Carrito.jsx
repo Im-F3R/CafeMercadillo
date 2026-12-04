@@ -72,7 +72,7 @@ export function Resumen({ enPago = false, enviando = false }) {
       {enPago
         ? <button className="btn full" type="submit" form="checkout-form" disabled={enviando}>Pagar {formatearPrecio(totalCarrito())} →</button>
         : <AccionesCarrito />}
-      <p className="demo-note">Envío gratuito desde $35. Compra de demostración, sin cobros reales.</p>
+      <p className="demo-note">Envío gratuito desde $35.</p>
     </aside>
   );
 }

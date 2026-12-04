@@ -28,7 +28,7 @@ export function Pie({ anio }) {
           <h2>Hablemos</h2>
           <p>Loja, Ecuador<br />Lunes a viernes · 09:00–18:00</p>
           <Enlace ruta="ayuda">Contáctanos →</Enlace>
-          <p>Catálogo y datos de demostración</p>
+          <p>Café y sabores de Loja</p>
         </div>
       </div>
       <div className="copyright">
