@@ -56,7 +56,7 @@ const NUEVO = {
 };
 
 async function probarAcceso(pedir) {
-  assert.deepEqual(await pedir('GET', '/api/salud'), { estado: 200, datos: { estado: 'ok' } });
+  assert.deepEqual(await pedir('GET', '/api/salud'), { estado: 200, datos: { estado: 'ok', baseDatos: 'conectada' } });
   assert.equal((await pedir('GET', '/api/admin/productos')).estado, 401);
   assert.equal((await pedir('GET', '/api/admin/productos', { token: 'token-falso' })).estado, 401);
   const cliente = await pedir('GET', '/api/admin/productos', { token: 'token-cliente' });
