@@ -3,6 +3,16 @@ const path = require('path');
 require('dotenv').config({ quiet: true });
 
 const productoRoutes = require('./Routes/productoRutas');
+const pool = require('./Modelo/conexion');
+
+// Mensaje orientativo sin revelar credenciales: indica qué variable de entorno revisar.
+function motivoConexion(error) {
+    if (!process.env.DB_HOST || !process.env.DB_PASSWORD) return 'Faltan variables DB_* en el entorno';
+    if (error.code === 'ENOTFOUND') return 'No se encuentra DB_HOST';
+    if (error.code === '28P01' || /password/i.test(error.message)) return 'Usuario o contraseña incorrectos (DB_USER / DB_PASSWORD)';
+    if (/tenant|user not found/i.test(error.message)) return 'Revisa DB_USER (postgres.<id del proyecto>)';
+    return 'Revisa DB_HOST, DB_PORT y DB_SSL';
+}
 
 const app = express();
 
@@ -15,8 +25,15 @@ app.use((req, res, next) => {
     next();
 });
 
-app.get('/api/salud', (req, res) => {
-    res.status(200).json({ estado: 'ok' });
+// Comprueba que la API responde y que el pool conecta con PostgreSQL (sin exponer datos).
+app.get('/api/salud', async (req, res) => {
+    try {
+        await pool.query('SELECT 1');
+        res.status(200).json({ estado: 'ok', baseDatos: 'conectada' });
+    } catch (error) {
+        console.error('Salud: error de base de datos:', error.message);
+        res.status(503).json({ estado: 'ok', baseDatos: 'sin conexión', detalle: motivoConexion(error) });
+    }
 });
 
 app.use('/', productoRoutes);

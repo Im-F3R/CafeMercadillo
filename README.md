@@ -62,7 +62,7 @@ Los administradores gestionan el catálogo en **Mi cuenta → Productos e invent
 
 | Método | Ruta | Acción |
 |---|---|---|
-| GET | `/api/salud` | Comprueba que la API responde (público) |
+| GET | `/api/salud` | Comprueba la API y la conexión del pool con PostgreSQL (público, sin datos) |
 | GET | `/api/admin/productos` | Productos con presentaciones, categorías y unidades |
 | POST | `/api/admin/productos` | Crea un producto con 1 a 12 presentaciones |
 | PATCH | `/api/admin/presentaciones/:codigo` | Cambia stock y/o precio |
