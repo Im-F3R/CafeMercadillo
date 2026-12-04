@@ -1453,3 +1453,65 @@ footer {
 .saved-option { display: flex; align-items: flex-start; gap: .6rem; margin-block: 1rem; }
 .saved-option input { width: auto; margin-top: .25rem; flex-shrink: 0; }
 #checkout-form select { width: 100%; min-width: 0; }
+
+/* Administración: productos e inventario. */
+.admin-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.admin-summary .panel { display: grid; gap: 4px; padding: 16px; }
+.admin-summary strong { font-size: 28px; }
+.admin-summary span { color: var(--muted); font-size: 0.875rem; }
+.admin-form { display: grid; gap: 14px; }
+.admin-form h3 { margin: 8px 0 0; }
+.admin-variant {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+}
+.admin-variant-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.admin-variant select, .admin-form select, .admin-filters select { display: block; width: 100%; }
+.admin-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.admin-filters p { margin: 0 0 12px; color: var(--muted); }
+.admin-product { display: grid; gap: 12px; }
+.admin-product.is-inactive { opacity: 0.75; }
+.admin-product-head {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+.admin-product-head img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: #f1ebe0; }
+.admin-product-head h3 { margin: 0; }
+.admin-product-head p { margin: 4px 0 0; }
+.admin-table { width: 100%; border-collapse: collapse; }
+.admin-table th, .admin-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.admin-table th[scope='row'] { font-weight: 500; display: grid; gap: 2px; }
+.admin-table input { margin-top: 0; padding: 8px 10px; max-width: 130px; }
+.admin-code { font-size: 0.75rem; color: var(--muted); }
+.admin-table tr.low-stock input[aria-label^='Stock'] { border-color: var(--accent); }
+.btn.danger { background: #8c2f1b; border-color: #8c2f1b; color: #fff; }
+@media (max-width: 60rem) {
+  .admin-summary, .admin-filters { grid-template-columns: minmax(0, 1fr); }
+  .admin-table thead { display: none; }
+  .admin-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .admin-table th[scope='row'] { grid-column: 1 / -1; }
+  .admin-table th, .admin-table td { border: 0; padding: 0; }
+  .admin-table input { max-width: none; }
+}
+.admin-product > .btn,
+.admin-product > .buttons,
+.admin-variant > .chip { justify-self: start; }
+.admin-variant-fields { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }

@@ -17,6 +17,7 @@ import { Nosotros } from './paginas/Nosotros.jsx';
 import { Incidencias } from './paginas/Incidencias.jsx';
 import { PanelSoporte } from './paginas/PanelSoporte.jsx';
 import { Equipo } from './paginas/Equipo.jsx';
+import { Inventario } from './paginas/Inventario.jsx';
 
 const VISTAS = {
   inicio: Inicio,
@@ -39,6 +40,7 @@ const VISTAS = {
   incidencias: Incidencias,
   soporte: PanelSoporte,
   equipo: Equipo,
+  inventario: Inventario,
 };
 
 export function tituloDocumento(nombre) {

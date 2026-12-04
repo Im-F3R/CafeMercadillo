@@ -26,6 +26,7 @@ export const PAGINAS = {
   incidencias: 'Mis incidencias',
   soporte: 'Panel de soporte',
   equipo: 'Equipo de soporte',
+  inventario: 'Productos e inventario',
 };
 
 export const TIENDA = {

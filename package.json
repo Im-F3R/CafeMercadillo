@@ -3,10 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "npm run build && node servidor/servidor.cjs",
+    "start": "npm run build && node servidor/server.js",
     "build": "node scripts/build.cjs",
-    "test": "node tests/base-datos.cjs && node tests/cuenta-base-datos.cjs && node tests/soporte-base-datos.cjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/soporte-correo.mjs && node tests/interfaz.cjs",
-    "test:paginas": "node tests/paginas.cjs"
+    "test": "node tests/base-datos.cjs && node tests/soporte-base-datos.cjs && node tests/cuenta-base-datos.cjs && node tests/servidor-api.cjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/soporte-correo.mjs && node tests/interfaz.cjs",
+    "test:paginas": "node tests/paginas.cjs",
+    "servidor": "node servidor/server.js",
+    "db:probar": "node servidor/Modelo/probarConexion.js"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.14",
@@ -15,6 +17,9 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   }

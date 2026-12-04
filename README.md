@@ -27,7 +27,17 @@ src/
   main.jsx                entrada del navegador (hidratación)
   servidor.jsx            entrada del prerender en la compilación
 public/                   plantilla index.html, css/, imagenes/ (WebP), favicon
-servidor/                 servidor estático local (configuración, rutas, modelo, vista, controlador)
+servidor/                 API Express (misma estructura que el ejemplo ServidorBD)
+  server.js               arranque local: npm run servidor (sirve dist y la API)
+  app.js                  aplicación Express (también la usa Vercel desde api/index.js)
+  Modelo/conexion.js      pool de conexiones pg configurado con .env
+  Modelo/probarConexion.js  npm run db:probar
+  Modelo/                 productoModelo, usuarioModelo (roles), sesionModelo (Supabase Auth)
+  Controlador/            productoControlador y validacionProducto
+  Routes/productoRutas.js rutas /api/admin/*
+  Middleware/verificarToken.js  token de sesión + rol ADMIN
+api/index.js              función de Vercel que publica servidor/app.js en /api/*
+.env.example              variables de entorno (copiar como .env)
 scripts/                  compilación con esbuild y prerender
 tests/                    PostgreSQL (PGlite), soporte, correos, interfaz React (JSDOM) y páginas generadas
 supabase/functions/       Edge Function soporte-notificaciones (correos con Brevo)
@@ -45,6 +55,29 @@ tienda_cuenta devuelve exclusivamente perfil, favoritos, direcciones, carrito, p
 El checkout exige cuenta y calcula precios y existencias en PostgreSQL. Pedido, detalle, orden de cobro, pago pendiente y descuento de stock se registran en una transacción. Una clave de solicitud evita duplicados al reintentar. El pedido conserva nombres y precios aunque cambie el catálogo.
 
 La configuración de src/configuracion.js es pública y no contiene claves administrativas. .env* y .vercel no se publican ni versionan. Las antiguas cuentas locales no se migran: el acceso utiliza Supabase Auth.
+
+## Administración de productos (API Express)
+
+Los administradores gestionan el catálogo en **Mi cuenta → Productos e inventario** (`inventario.html`): añadir productos con sus presentaciones, actualizar stock y precio, eliminar y volver a poner a la venta. La página llama a la API Express de `servidor/`, organizada como el programa de ejemplo (Modelo, Controlador, Routes, Middleware, `.env` y pool de `pg`).
+
+| Método | Ruta | Acción |
+|---|---|---|
+| GET | `/api/salud` | Comprueba que la API responde (público) |
+| GET | `/api/admin/productos` | Productos con presentaciones, categorías y unidades |
+| POST | `/api/admin/productos` | Crea un producto con 1 a 12 presentaciones |
+| PATCH | `/api/admin/presentaciones/:codigo` | Cambia stock y/o precio |
+| DELETE | `/api/admin/productos/:codigo` | Elimina; si tiene pedidos, favoritos u opiniones, lo desactiva |
+| PATCH | `/api/admin/productos/:codigo/estado` | Vuelve a poner a la venta (`{ "activo": true }`) |
+
+**Token.** Las rutas `/api/admin/*` exigen `Authorization: Bearer <token>`. El token es el de la sesión de Supabase del usuario: `Middleware/verificarToken.js` lo valida con Supabase Auth y comprueba en la base que la cuenta tiene el rol ADMIN. No hay ningún token fijo en el navegador.
+
+**Pool y `.env`.** `Modelo/conexion.js` crea el pool de `pg` con las variables de `.env` (ver `.env.example`). Para Supabase usa el *Transaction pooler* (puerto 6543) con TLS. `npm run db:probar` comprueba la conexión.
+
+**Puesta en marcha**
+1. Local: copia `.env.example` como `.env`, completa `DB_PASSWORD` y el host del pooler, y ejecuta `npm start`.
+2. Vercel: en *Settings → Environment Variables* añade `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` y `DB_SSL=true`, y vuelve a desplegar. La API queda publicada en `/api/*` mediante `api/index.js`.
+
+Los productos y presentaciones desactivados dejan de mostrarse en la tienda y no se pueden comprar; sus pedidos y opiniones se conservan.
 
 ## Soporte
 
@@ -72,7 +105,7 @@ En Supabase, Authentication → URL Configuration debe permitir https://cafe-mer
 
 - El 2 de diciembre de 2026, por solicitud del usuario, se fijó un total de 300–400 unidades por producto, repartido de forma equilibrada entre sus presentaciones. Resultado verificado: 41 productos, 162 presentaciones y 14.668 unidades; los totales por producto quedaron entre 305 y 400. La diferencia entre presentaciones de un mismo producto es como máximo una unidad. Es una carga de inventario de demostración; las compras posteriores descontarán existencias.
 - No hay pasarela de cobro ni verificación automática de transferencias.
-- No hay panel administrativo, de repartidores ni carga de evidencias. El seguimiento lee los registros existentes.
+- Hay panel de productos e inventario para administradores; no hay panel de repartidores ni carga de evidencias. El seguimiento lee los registros existentes.
 - Los cupones no están habilitados. DESCUENTO se conserva para una implementación posterior.
 - Provincia y ciudad se eligen de una lista local; DIRECCION guarda la selección.
 - Contacto y perfil sensorial siguen siendo demostrativos. Verificar precios, impuestos, fotografías y tarifas antes de vender.

@@ -26,9 +26,9 @@ const navegaciones = [];
 
 function crearTablas() {
   return {
-    producto: [{ prd_codigo__: 'P0000001', cat_codigo__: 'CAF', prd_nombre__: 'Café <img src=x onerror=alert(1)>', prd_descripcion__: 'Descripción: Café de prueba.\nOrigen: Origen de referencia: Alamor, provincia de Loja, Ecuador.\nCaracterísticas: Tostado medio, perfil equilibrado.', prd_imagen_url__: 'https://example.com/cafe.jpg', prd_iva_porcentaje__: 0 }],
+    producto: [{ prd_codigo__: 'P0000001', cat_codigo__: 'CAF', prd_nombre__: 'Café <img src=x onerror=alert(1)>', prd_descripcion__: 'Descripción: Café de prueba.\nOrigen: Origen de referencia: Alamor, provincia de Loja, Ecuador.\nCaracterísticas: Tostado medio, perfil equilibrado.', prd_imagen_url__: 'https://example.com/cafe.jpg', prd_iva_porcentaje__: 0, prd_estado__: 'A' }, { prd_codigo__: 'P0000099', cat_codigo__: 'CAF', prd_nombre__: 'Producto retirado', prd_descripcion__: '', prd_imagen_url__: '', prd_iva_porcentaje__: 0, prd_estado__: 'I' }],
     categoria: [{ cat_codigo__: 'CAF', cat_nombre__: 'Café' }],
-    presentacion: [{ pre_codigo__: 'V0000101', prd_codigo__: 'P0000001', unm_codigo__: 'G', pre_cantidad__: 250, pre_molienda__: 'MOLIDO_MEDIA', pre_precio__: 17.25, pre_stock__: null }],
+    presentacion: [{ pre_codigo__: 'V0000101', prd_codigo__: 'P0000001', unm_codigo__: 'G', pre_cantidad__: 250, pre_molienda__: 'MOLIDO_MEDIA', pre_precio__: 17.25, pre_stock__: null, pre_estado__: 'A' }, { pre_codigo__: 'V0000102', prd_codigo__: 'P0000001', unm_codigo__: 'G', pre_cantidad__: 250, pre_molienda__: 'EN_GRANO', pre_precio__: 18, pre_stock__: 5, pre_estado__: 'I' }],
     metodo_pago: [{ met_codigo__: 'PAYPAL', met_nombre__: 'PayPal' }, { met_codigo__: 'TARJDEMO', met_nombre__: 'Tarjeta de prueba' }],
   };
 }
@@ -390,6 +390,95 @@ async function probarSoporteTecnico(simulado) {
   simulado.roles = ['CLIENTE'];
 }
 
+function crearApiSimulada() {
+  const peticiones = [];
+  const producto = {
+    codigo: 'P0000001', nombre: 'Café Premium Loja', categoria: 'CAF', categoria_nombre: 'Café', descripcion: 'Café', imagen: '', iva: 0, estado: 'A',
+    presentaciones: [
+      { codigo: 'V0000101', nombre: 'Bolsa', unidad: 'G', cantidad: 250, molienda: 'MOLIDO_MEDIA', precio: 17.25, stock: 3, estado: 'A' },
+      { codigo: 'V0000104', nombre: 'Bolsa', unidad: 'G', cantidad: 250, molienda: 'EN_GRANO', precio: 18, stock: 40, estado: 'A' },
+    ],
+  };
+  const respuestas = { siguientePost: null };
+  const responder = (estado, cuerpo) => ({ ok: estado < 400, status: estado, json: async () => cuerpo });
+  const fetchSimulado = async (ruta, opciones) => {
+    const cuerpo = opciones.body ? JSON.parse(opciones.body) : undefined;
+    peticiones.push({ metodo: opciones.method, ruta, cuerpo, autorizacion: opciones.headers.Authorization });
+    if (opciones.method === 'GET') return responder(200, { productos: [producto], categorias: [{ codigo: 'CAF', nombre: 'Café' }, { codigo: 'DUL', nombre: 'Dulces' }], unidades: [{ codigo: 'G', nombre: 'Gramo' }, { codigo: 'UND', nombre: 'Unidad' }], moliendas: ['MOLIDO_MEDIA', 'MOLIDO_FINA', 'MOLIDO_GRUESA', 'EN_GRANO', 'NO_APLICA'] });
+    if (opciones.method === 'POST') return respuestas.siguientePost || responder(201, { ...cuerpo, codigo: 'P0000043', categoria_nombre: 'Dulces', estado: 'A', presentaciones: cuerpo.presentaciones.map((v, i) => ({ ...v, codigo: `V00043${String(i + 1).padStart(2, '0')}`, nombre: v.nombre || 'Unidad', estado: 'A' })) });
+    if (ruta.includes('/presentaciones/')) return responder(200, { codigo: 'V0000101', producto: 'P0000001', stock: cuerpo.stock, precio: cuerpo.precio });
+    if (opciones.method === 'DELETE') return responder(200, { codigo: 'P0000001', modo: 'desactivado' });
+    return responder(200, { ...producto, estado: 'A' });
+  };
+  return { peticiones, respuestas, responder, fetchSimulado };
+}
+
+async function probarInventario(cliente, simulado) {
+  const api = crearApiSimulada();
+  ventana.fetch = api.fetchSimulado;
+  const sesionOriginal = cliente.auth.getSession;
+  cliente.auth.getSession = async () => ({ data: { session: { access_token: 'token-admin' } } });
+  desmontar();
+  await accesoRemoto({ email: CORREO_REGISTRADO, password: 'correcta' });
+  await mostrar('inventario');
+  assert.match(documento.querySelector('#app').textContent, /solo para administradores/, 'un cliente no entra');
+
+  simulado.roles = ['ADMIN'];
+  desmontar();
+  await accesoRemoto({ email: CORREO_REGISTRADO, password: 'correcta' });
+  await mostrar('inventario');
+  assert.equal(api.peticiones[0].autorizacion, 'Bearer token-admin');
+  assert.match(documento.querySelector('.account-menu').textContent, /Productos e inventario/);
+  assert.match(documento.querySelector('.admin-summary').textContent, /1a la venta/);
+  assert.match(documento.querySelector('.admin-summary').textContent, /1presentaciones con stock bajo/);
+  assert.equal(documento.querySelectorAll('tr.low-stock').length, 1);
+
+  rellenar('[aria-label="Stock de Bolsa · 250 g · Molido medio · filtrado"]', '50');
+  await pulsar('[aria-label="Guardar Bolsa · 250 g · Molido medio · filtrado"]');
+  const cambio = api.peticiones.find((p) => p.metodo === 'PATCH');
+  assert.deepEqual([cambio.ruta, cambio.cuerpo], ['/api/admin/presentaciones/V0000101', { stock: 50, precio: 17.25 }]);
+  assert.equal(documento.querySelectorAll('tr.low-stock').length, 0, 'el stock nuevo ya no es bajo');
+
+  await pulsar('.stack > .btn');
+  await enviar('.admin-form');
+  for (const campo of ['nombre', 'categoria', 'descripcion', 'p1_precio', 'p1_stock']) {
+    assert.equal(documento.querySelector(`#campo-${campo}`).getAttribute('aria-invalid'), 'true', campo);
+  }
+  assert.equal(api.peticiones.filter((p) => p.metodo === 'POST').length, 0);
+  rellenar('#campo-nombre', 'Cocadas de Catamayo');
+  rellenar('#campo-categoria', 'DUL');
+  rellenar('#campo-descripcion', 'Cocadas artesanales de Catamayo.');
+  rellenar('#campo-p1_unidad', 'UND');
+  rellenar('#campo-p1_cantidad', '6');
+  rellenar('#campo-p1_precio', '4.5');
+  rellenar('#campo-p1_stock', '20');
+  assert.equal(documento.querySelector('#campo-p1_molienda'), null, 'sin molienda para unidades');
+  api.respuestas.siguientePost = api.responder(409, { error: 'Ya existe un producto activo con ese nombre', detalles: { nombre: 'Usa otro nombre.' } });
+  await enviar('.admin-form');
+  assert.equal(documento.querySelector('#campo-nombre-error').textContent, 'Usa otro nombre.');
+  api.respuestas.siguientePost = null;
+  rellenar('#campo-nombre', 'Cocadas de Catamayo artesanales');
+  await enviar('.admin-form');
+  const alta = api.peticiones.filter((p) => p.metodo === 'POST').at(-1).cuerpo;
+  assert.deepEqual(alta.presentaciones, [{ unidad: 'UND', cantidad: 6, molienda: 'NO_APLICA', precio: 4.5, stock: 20 }]);
+  assert.equal(documento.querySelector('.admin-form'), null, 'el formulario se cierra');
+  assert.equal(documento.querySelectorAll('.admin-product').length, 2);
+
+  await pulsar('.admin-product .btn.secondary');
+  await pulsar('.btn.danger');
+  assert(api.peticiones.some((p) => p.metodo === 'DELETE' && p.ruta === '/api/admin/productos/P0000001'));
+  assert.equal(documento.querySelectorAll('.admin-product').length, 1, 'desactivado: sale de la vista de activos');
+  rellenar('.admin-filters label:nth-child(2) select', '');
+  assert.match(documento.querySelector('.admin-product.is-inactive').textContent, /Desactivado/);
+  await pulsar('.admin-product.is-inactive .btn.secondary');
+  assert.deepEqual(api.peticiones.at(-1).cuerpo, { activo: true });
+  assert.equal(documento.querySelectorAll('.admin-product.is-inactive').length, 0);
+
+  desmontar();
+  cliente.auth.getSession = sesionOriginal;
+  simulado.roles = ['CLIENTE'];
+}
+
 export async function probar() {
   const simulado = { conectado: false, favoritos: [], pedidos: [], llamadas: [], errorCorreo: false, soporte: [], invocaciones: [], roles: ['CLIENTE'] };
   const cliente = crearCliente(simulado);
@@ -426,11 +515,12 @@ export async function probar() {
   assert.equal(ventana.localStorage.getItem('mercadillo-accounts'), null);
   await probarSoporteCliente(simulado);
   await probarSoporteTecnico(simulado);
+  await probarInventario(cliente, simulado);
   await probarRegistro(cliente, simulado);
   desmontar();
   reiniciarDatosCuenta();
   assert.equal(estado.savedCards.length, 0, 'limpia tarjetas al cerrar la sesión');
-  console.log('Interfaz React: usuario inexistente, recuperación en español, tarjeta simulada (validación, rechazo y aprobación sin enviar datos), sin PayPal, encabezado y pie en todas las vistas, imágenes WebP, flujos de cuenta y soporte (consulta, Mis incidencias, panel técnico y equipo) correctos.');
+  console.log('Interfaz React: usuario inexistente, recuperación en español, tarjeta simulada (validación, rechazo y aprobación sin enviar datos), sin PayPal, encabezado y pie en todas las vistas, imágenes WebP, flujos de cuenta, soporte (consulta, Mis incidencias, panel técnico y equipo) e inventario de administración correctos.');
   setTimeout(() => process.exit(0), 10);
 }
 

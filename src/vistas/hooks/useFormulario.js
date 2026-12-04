@@ -32,6 +32,14 @@ export function useFormulario(accion) {
     anunciar(mensaje);
   }, []);
 
+  // Errores de validación del servidor: { campo: mensaje }. Enfoca el primer campo que exista en el formulario.
+  const mostrarErroresCampos = useCallback((formulario, detalles, mensaje) => {
+    setErrores((actuales) => ({ ...actuales, ...detalles }));
+    const primero = Object.keys(detalles).find((nombre) => formulario?.elements.namedItem(nombre));
+    if (primero) enfocarCampo(formulario, primero);
+    anunciar(mensaje || 'Hay errores en el formulario.');
+  }, []);
+
   const validarCampo = useCallback((formulario, nombre) => {
     const control = formulario.elements.namedItem(nombre);
     const mensaje = control ? validarControl(control) : '';
@@ -45,13 +53,14 @@ export function useFormulario(accion) {
     setEnviando(true);
     try { await accion(datos, formulario); }
     catch (error) {
-      if (error.campo) mostrarErrorCampo(formulario, error.campo, error.message);
+      if (error.detalles) mostrarErroresCampos(formulario, error.detalles, error.message);
+      else if (error.campo) mostrarErrorCampo(formulario, error.campo, error.message);
       else informarError(error);
     } finally {
       enviandoRef.current = false;
       setEnviando(false);
     }
-  }, [accion, mostrarErrorCampo]);
+  }, [accion, mostrarErrorCampo, mostrarErroresCampos]);
 
   const alEnviar = useCallback((evento) => {
     evento.preventDefault();
