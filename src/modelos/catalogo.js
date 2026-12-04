@@ -68,6 +68,9 @@ export function nombreCategoria(categorias, codigo) {
   return categorias.find((c) => c.cat_codigo__ === codigo)?.cat_nombre__ || '';
 }
 
+// Los productos y presentaciones desactivados desde administración no se muestran en la tienda.
+const estaActivo = (columna) => (registro) => registro[columna] === 'A';
+
 export function productoVista(registro, categorias, variantes) {
   const opciones = variantes.filter((v) => v.prd_codigo__ === registro.prd_codigo__).map(varianteVista);
   const descripcion = registro.prd_descripcion__ || '';
@@ -90,16 +93,17 @@ export function productoVista(registro, categorias, variantes) {
 
 export function consultarTablasCatalogo() {
   return Promise.all([
-    resultadoConsulta(obtenerBaseDatos().from('producto').select('prd_codigo__,cat_codigo__,prd_nombre__,prd_descripcion__,prd_imagen_url__,prd_iva_porcentaje__').order('prd_codigo__')),
+    resultadoConsulta(obtenerBaseDatos().from('producto').select('prd_codigo__,cat_codigo__,prd_nombre__,prd_descripcion__,prd_imagen_url__,prd_iva_porcentaje__,prd_estado__').order('prd_codigo__')),
     resultadoConsulta(obtenerBaseDatos().from('categoria').select('cat_codigo__,cat_nombre__')),
-    resultadoConsulta(obtenerBaseDatos().from('presentacion').select('pre_codigo__,prd_codigo__,unm_codigo__,pre_cantidad__,pre_molienda__,pre_precio__,pre_stock__').order('pre_codigo__')),
+    resultadoConsulta(obtenerBaseDatos().from('presentacion').select('pre_codigo__,prd_codigo__,unm_codigo__,pre_cantidad__,pre_molienda__,pre_precio__,pre_stock__,pre_estado__').order('pre_codigo__')),
     resultadoConsulta(obtenerBaseDatos().from('metodo_pago').select('met_codigo__,met_nombre__')),
   ]);
 }
 
 export async function cargarCatalogoRemoto() {
   const [registros, categorias, variantes, metodos] = await consultarTablasCatalogo();
-  const lista = registros.map((registro) => productoVista(registro, categorias, variantes));
+  const activas = variantes.filter(estaActivo('pre_estado__'));
+  const lista = registros.filter(estaActivo('prd_estado__')).map((registro) => productoVista(registro, categorias, activas));
   actualizarEstado({ products: lista, metodosPago: metodos, catalogoRemoto: true });
 }
 

@@ -39,7 +39,7 @@ function Contador({ cantidad, etiqueta }) {
 function opcionesSoporte({ roles, sinLeerCliente, sinLeerSoporte }) {
   const opciones = [['incidencias', 'Mis incidencias', sinLeerCliente, 'respuestas sin leer']];
   if (esTecnico(roles)) opciones.push(['soporte', 'Panel de soporte', sinLeerSoporte, 'incidencias sin leer']);
-  if (esAdministrador(roles)) opciones.push(['equipo', 'Equipo de soporte', 0, '']);
+  if (esAdministrador(roles)) opciones.push(['inventario', 'Productos e inventario', 0, ''], ['equipo', 'Equipo de soporte', 0, '']);
   return opciones;
 }
 

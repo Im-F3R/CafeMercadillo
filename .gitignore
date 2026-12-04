@@ -4,5 +4,6 @@ npm-debug.log
 
 .vercel
 .env*
+!.env.example
 .cache/
 supabase/.temp/
