@@ -354,7 +354,6 @@ main[tabindex="-1"]:focus {
 }
 
 
-
 /* Enlaces del pie con área táctil suficiente (mínimo 24 px de alto, auditoría Lighthouse) */
 .footer-grid a {
   padding: 4px 0;
