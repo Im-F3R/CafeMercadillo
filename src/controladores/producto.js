@@ -30,9 +30,8 @@ function textoDisponibilidad(variante) {
 }
 
 function descripcionPrecio(p, presentacion, peso) {
-  return p.category === 'Café'
-    ? `Por bolsa de ${peso} · ${presentacion.toLowerCase()}`
-    : 'Por unidad';
+  const base = p.category === 'Café' ? `Por bolsa de ${peso} · ${presentacion.toLowerCase()}` : 'Por unidad';
+  return p.iva ? `${base} · más IVA (${p.iva} %)` : base;
 }
 
 function estadoConVariantes(p, { presentacion, peso, molienda, cantidad }) {
@@ -65,7 +64,7 @@ export function calcularSeleccion(p, seleccion) {
     imagen: imagenProducto(p, seleccion.presentacion, seleccion.peso),
     textoAlternativo: `${p.name} · ${seleccion.presentacion} · ${seleccion.peso}`,
     descripcionPrecio: descripcionPrecio(p, seleccion.presentacion, seleccion.peso),
-    descripcionCantidad: `Total por ${cantidad} ${cantidad === 1 ? 'unidad' : 'unidades'}`,
+    descripcionCantidad: `Total por ${cantidad} ${cantidad === 1 ? 'unidad' : 'unidades'}${p.iva ? ' (sin IVA)' : ''}`,
   };
 }
 

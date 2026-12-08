@@ -3,6 +3,33 @@ import {
 } from '../modelos/administracion.js';
 import { cargarCatalogoRemoto } from '../modelos/catalogo.js';
 import { anunciar, mostrarMensaje } from './mensajes.js';
+import { TIENDA } from '../configuracion.js';
+import { aCentavos, deCentavos, conIvaEnCentavos, sinIvaEnCentavos } from '../modelos/importes.js';
+
+// IVA que se aplica a los productos nuevos (el panel muestra su precio con y sin IVA).
+export const IVA_PRODUCTO_NUEVO = TIENDA.ivaPorDefecto;
+
+const esImporte = (texto) => texto !== '' && Number.isFinite(Number(texto)) && Number(texto) >= 0;
+
+export function precioConIva(sinIva, iva) {
+  return esImporte(sinIva) ? deCentavos(conIvaEnCentavos(aCentavos(sinIva), iva)).toFixed(2) : '';
+}
+
+export function precioSinIva(conIva, iva) {
+  return esImporte(conIva) ? deCentavos(sinIvaEnCentavos(aCentavos(conIva), iva)).toFixed(2) : '';
+}
+
+// Al editar un precio se recalcula el otro; el campo que se está escribiendo se respeta tal cual.
+export function enlazarPrecios(valores, campo, valor, iva) {
+  if (campo === 'precio') return { ...valores, precio: valor, precioIva: precioConIva(valor, iva) };
+  if (campo === 'precioIva') return { ...valores, precioIva: valor, precio: precioSinIva(valor, iva) };
+  return { ...valores, [campo]: valor };
+}
+
+export function valoresPresentacion(presentacion, iva) {
+  const precio = presentacion.precio === null || presentacion.precio === undefined ? '' : Number(presentacion.precio).toFixed(2);
+  return { stock: String(presentacion.stock ?? ''), precio, precioIva: precioConIva(precio, iva) };
+}
 
 export const ETIQUETAS_MOLIENDA = {
   MOLIDO_MEDIA: 'Molido medio · filtrado',
@@ -15,7 +42,7 @@ export const ETIQUETAS_MOLIENDA = {
 export const STOCK_BAJO = 10;
 
 export function presentacionVacia(id) {
-  return { id, unidad: 'G', cantidad: '250', molienda: 'MOLIDO_MEDIA', nombre: '', precio: '', stock: '' };
+  return { id, unidad: 'G', cantidad: '250', molienda: 'MOLIDO_MEDIA', nombre: '', precio: '', precioIva: '', stock: '' };
 }
 
 export function describirPresentacion(p) {
@@ -74,7 +101,7 @@ function cambiosValidos({ stock, precio }) {
 export async function guardarPresentacion(presentacion, valores) {
   const actualizada = await actualizarPresentacionAdmin(presentacion.codigo, cambiosValidos(valores));
   refrescarTienda();
-  mostrarMensaje(`Stock de ${presentacion.codigo} actualizado: ${actualizada.stock} unidades`);
+  mostrarMensaje(`${presentacion.codigo} guardada: ${Number(actualizada.precio).toFixed(2)} USD sin IVA · ${actualizada.stock} unidades`);
   return actualizada;
 }
 

@@ -85,6 +85,8 @@ export function productoVista(registro, categorias, variantes) {
     roast: capitalizar(extraerDeDescripcion(descripcion, /Tostado ([^,]+),/, '')),
     variants: opciones,
     price: opciones.find((v) => v.price !== null)?.price || 0,
+    // Los precios se guardan sin IVA; el porcentaje de cada producto se suma al pagar.
+    iva: Number(registro.prd_iva_porcentaje__ ?? 0),
     presentation: opciones[0]?.presentation || 'Unidad',
     weight: opciones[0]?.weight || 'Unidad',
     stock: opciones.some((v) => v.stock > 0 && v.price !== null),

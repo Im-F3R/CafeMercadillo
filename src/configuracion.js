@@ -32,6 +32,7 @@ export const PAGINAS = {
 export const TIENDA = {
   envioGratisDesde: 35,
   costoEnvio: 3.5,
+  ivaPorDefecto: 15,
   productosPorPagina: 9,
   metodoTarjeta: 'TARJDEMO',
 };

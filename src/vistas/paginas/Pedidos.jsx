@@ -68,6 +68,11 @@ export function DetallePedido({ pedido }) {
       {pedido.tracking?.length > 0 && <ul>{pedido.tracking.map((t, i) => <li key={i}>{t.fecha}: {t.estado}</li>)}</ul>}
       {pedido.items.map((item, i) => <ItemPedido key={i} item={item} />)}
       <div className="sumrow"><span>Dirección</span><span>{pedido.address}, {pedido.city}</span></div>
+      {pedido.subtotal !== null && (
+        <div className="sumrow"><span>{pedido.iva ? 'Subtotal sin IVA' : 'Subtotal'}</span><span>{formatearPrecio(pedido.subtotal)}</span></div>
+      )}
+      {pedido.iva > 0 && <div className="sumrow"><span>IVA</span><span>{formatearPrecio(pedido.iva)}</span></div>}
+      {pedido.envio !== null && <div className="sumrow"><span>Envío</span><span>{Number(pedido.envio) ? formatearPrecio(pedido.envio) : 'Gratis'}</span></div>}
       <div className="sumrow total"><span>Total</span><span>{formatearPrecio(pedido.total)}</span></div>
     </div>
   );

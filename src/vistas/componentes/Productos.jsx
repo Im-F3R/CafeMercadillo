@@ -41,7 +41,7 @@ export function TarjetaProducto({ producto }) {
         <span className="product-meta">{producto.origin.toUpperCase()} · {producto.weight.toUpperCase()}</span>
         <h3><Enlace ruta={ruta}>{producto.name}</Enlace></h3>
         <div className="price">{formatearPrecio(producto.price)}</div>
-        <p className="price-caption">{producto.category === 'Café' ? 'Por bolsa de 250 g · molido' : 'Por unidad'}</p>
+        <p className="price-caption">{producto.category === 'Café' ? 'Por bolsa de 250 g · molido' : 'Por unidad'}{producto.iva ? ' · más IVA' : ''}</p>
         <div className="buttons">
           <button className="btn" type="button" aria-label={`${textoCompra}: ${producto.name}`} disabled={!producto.stock || ocupado} onClick={agregar}>
             {textoCompra}

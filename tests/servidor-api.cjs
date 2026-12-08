@@ -92,6 +92,7 @@ async function probarCreacion(pedir) {
   assert.deepEqual(Object.keys(invalida.datos.detalles).sort(), ['imagen', 'presentaciones.0']);
   const creado = await pedir('POST', '/api/admin/productos', { token: 'token-admin', cuerpo: NUEVO });
   assert.equal(creado.estado, 201);
+  assert.equal(creado.datos.iva, 15, 'IVA del 15 % por defecto en productos nuevos');
   assert.match(creado.datos.codigo, /^P[0-9]{7}$/);
   const numero = Number(creado.datos.codigo.slice(1));
   assert.deepEqual(creado.datos.presentaciones.map((p) => [p.codigo, p.nombre, p.stock, p.estado]), [

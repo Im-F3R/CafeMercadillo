@@ -4,6 +4,7 @@ const MOLIENDAS = ['MOLIDO_MEDIA', 'MOLIDO_FINA', 'MOLIDO_GRUESA', 'EN_GRANO', '
 const CODIGO_PRODUCTO = /^P[0-9]{7}$/;
 const CODIGO_PRESENTACION = /^V[0-9]{7}$/;
 const MAX_PRESENTACIONES = 12;
+const IVA_POR_DEFECTO = 15;
 
 const textoValido = (valor, minimo, maximo) =>
     typeof valor === 'string' && valor.trim().length >= minimo && valor.trim().length <= maximo;
@@ -63,7 +64,8 @@ function normalizarProducto(datos) {
         categoria: datos.categoria,
         descripcion: datos.descripcion.trim(),
         imagen: (datos.imagen || '').trim(),
-        iva: Number((datos.iva ?? 0).toFixed(2)),
+        // Los precios se registran sin IVA; por defecto se aplica el 15 % al pagar.
+        iva: Number((datos.iva ?? IVA_POR_DEFECTO).toFixed(2)),
         presentaciones: datos.presentaciones.map((p) => ({
             unidad: p.unidad,
             cantidad: Number(p.cantidad.toFixed(3)),
