@@ -479,6 +479,19 @@ async function probarInventario(cliente, simulado) {
   simulado.roles = ['CLIENTE'];
 }
 
+async function probarIva() {
+  desmontar();
+  const original = estado.products;
+  actualizarEstado({ products: original.map((p) => ({ ...p, iva: 15 })), cart: [lineaDesdeVariante('V0000101', 1)] });
+  await mostrar('carrito');
+  const filas = [...documento.querySelectorAll('.summary .sumrow')].map((f) => f.textContent.replace(/\s+/g, ' ').trim());
+  assert.deepEqual(filas, ['Subtotal sin IVA$17,25', 'IVA (15 %)$2,59', 'Envío$3,50', 'Total a pagar$23,34']);
+  await mostrar('producto?id=1');
+  assert.match(documento.querySelector('#price-description').textContent, /más IVA \(15 %\)/);
+  desmontar();
+  actualizarEstado({ products: original, cart: [] });
+}
+
 export async function probar() {
   const simulado = { conectado: false, favoritos: [], pedidos: [], llamadas: [], errorCorreo: false, soporte: [], invocaciones: [], roles: ['CLIENTE'] };
   const cliente = crearCliente(simulado);
@@ -501,6 +514,7 @@ export async function probar() {
     comprobarEstructura(ruta);
   }
   await probarProducto();
+  await probarIva();
   desmontar();
 
   await favoritoRemoto(1);

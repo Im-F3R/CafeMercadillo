@@ -61,7 +61,7 @@ function FilaNueva({ fila, indice, unidades, moliendas, cambiar, quitar, puedeQu
         <label>Nombre (opcional)
           <input name={nombre('nombre')} maxLength={60} value={fila.nombre} placeholder={fila.unidad === 'G' ? 'Bolsa' : 'Unidad'} onChange={(e) => actualizar('nombre')(e.target.value)} />
         </label>
-        <CampoNumero etiqueta="Precio (USD)" nombre={nombre('precio')} valor={fila.precio} alCambiar={actualizar('precio')} min="0.01" step="0.01" />
+        <CampoNumero etiqueta="Precio sin IVA (USD)" nombre={nombre('precio')} valor={fila.precio} alCambiar={actualizar('precio')} min="0.01" step="0.01" />
         <CampoNumero etiqueta="Stock" nombre={nombre('stock')} valor={fila.stock} alCambiar={actualizar('stock')} min="0" step="1" inputMode="numeric" />
       </div>
       {error && <p className="field-error" role="alert">{error}</p>}
@@ -128,7 +128,7 @@ function FilaPresentacion({ presentacion, alGuardar }) {
   return (
     <tr className={bajo ? 'low-stock' : undefined}>
       <th scope="row">{descripcion}<span className="admin-code">{presentacion.codigo}</span>{bajo && <span className="unread-mark">Stock bajo</span>}</th>
-      <td><input type="number" min="0.01" step="0.01" aria-label={`Precio de ${descripcion}`} value={valores.precio} onChange={(e) => setValores({ ...valores, precio: e.target.value })} /></td>
+      <td><input type="number" min="0.01" step="0.01" aria-label={`Precio sin IVA de ${descripcion}`} value={valores.precio} onChange={(e) => setValores({ ...valores, precio: e.target.value })} /></td>
       <td><input type="number" min="0" step="1" inputMode="numeric" aria-label={`Stock de ${descripcion}`} value={valores.stock} onChange={(e) => setValores({ ...valores, stock: e.target.value })} /></td>
       <td><button className="chip" type="button" disabled={guardando} onClick={guardar} aria-label={`Guardar ${descripcion}`}>{guardando ? 'Guardando…' : 'Guardar'}</button></td>
     </tr>
@@ -158,13 +158,13 @@ function ProductoAdmin({ producto, alCambiarPresentacion, alEliminar, alReactiva
         <img src={imagen} alt="" loading="lazy" />
         <div>
           <h3>{producto.nombre}</h3>
-          <p className="demo-note">{producto.codigo} · {producto.categoria_nombre} · {stockTotal(producto)} unidades en total</p>
+          <p className="demo-note">{producto.codigo} · {producto.categoria_nombre} · IVA {producto.iva ?? 0} % · {stockTotal(producto)} unidades en total</p>
         </div>
         <span className={`status ${producto.estado === 'A' ? 'estado-resuelta' : 'estado-espera'}`}>{producto.estado === 'A' ? 'A la venta' : 'Desactivado'}</span>
       </div>
       <table className="admin-table">
         <caption className="sr-only">Presentaciones de {producto.nombre}</caption>
-        <thead><tr><th scope="col">Presentación</th><th scope="col">Precio (USD)</th><th scope="col">Stock</th><th scope="col"><span className="sr-only">Acción</span></th></tr></thead>
+        <thead><tr><th scope="col">Presentación</th><th scope="col">Precio sin IVA (USD)</th><th scope="col">Stock</th><th scope="col"><span className="sr-only">Acción</span></th></tr></thead>
         <tbody>
           {producto.presentaciones.map((p) => <FilaPresentacion key={p.codigo} presentacion={p} alGuardar={alCambiarPresentacion} />)}
         </tbody>

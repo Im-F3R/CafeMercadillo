@@ -33,6 +33,8 @@ export function pedidoVista(o, correo) {
     paymentStatus: o.pagos?.[0]?.estado || 'PENDIENTE',
     tracking: o.seguimiento || [],
     items: (o.resumen?.items || []).map(itemPedidoVista),
+    // Desglose guardado al pagar; los pedidos anteriores al IVA separado no tienen IVA.
+    subtotal: o.resumen?.subtotal ?? null, iva: Number(o.resumen?.iva ?? 0), envio: o.resumen?.envio ?? null,
   };
 }
 

@@ -2,7 +2,7 @@ import { useEstado } from '../hooks/useEstado.js';
 import { useAccion } from '../hooks/useAccion.js';
 import { buscarProducto } from '../../modelos/catalogo.js';
 import { imagenProducto } from '../../modelos/imagenes.js';
-import { precioLinea, subtotalCarrito, costoEnvio, totalCarrito } from '../../modelos/carrito.js';
+import { precioLinea, subtotalCarrito, ivaCarrito, costoEnvio, totalCarrito, etiquetaIva } from '../../modelos/carrito.js';
 import { cambiarCantidad, eliminarDelCarrito } from '../../controladores/carrito.js';
 import { Boton, Enlace } from '../componentes/Enlace.jsx';
 import { Migas } from '../componentes/Migas.jsx';
@@ -61,18 +61,20 @@ function AccionesCarrito() {
 export function Resumen({ enPago = false, enviando = false }) {
   const { cart } = useEstado();
   const subtotal = subtotalCarrito();
-  const envio = costoEnvio(subtotal);
+  const iva = ivaCarrito();
+  const envio = costoEnvio(subtotal, iva);
   return (
     <aside className="panel summary">
       <h2 className="summary-title">{enPago ? 'Tu pedido' : 'Resumen de compra'}</h2>
       {enPago && cart.map((linea) => <LineaResumen key={linea.variant} linea={linea} />)}
-      <div className="sumrow"><span>Subtotal</span><span>{formatearPrecio(subtotal)}</span></div>
+      <div className="sumrow"><span>Subtotal sin IVA</span><span>{formatearPrecio(subtotal)}</span></div>
+      <div className="sumrow"><span>{etiquetaIva()}</span><span>{formatearPrecio(iva)}</span></div>
       <div className="sumrow"><span>Envío</span><span>{envio ? formatearPrecio(envio) : 'Gratis'}</span></div>
-      <div className="sumrow total"><span>Total</span><span>{formatearPrecio(subtotal + envio)}</span></div>
+      <div className="sumrow total"><span>Total a pagar</span><span>{formatearPrecio(totalCarrito())}</span></div>
       {enPago
         ? <button className="btn full" type="submit" form="checkout-form" disabled={enviando}>Pagar {formatearPrecio(totalCarrito())} →</button>
         : <AccionesCarrito />}
-      <p className="demo-note">Envío gratuito desde $35.</p>
+      <p className="demo-note">Los precios de los productos no incluyen IVA; se suma al pagar. Envío gratuito desde $35 con IVA.</p>
     </aside>
   );
 }

@@ -128,6 +128,10 @@ El checkout solo ofrece pago con tarjeta (PayPal se retiró de la interfaz; la f
 
 Tarjetas de prueba (no se muestran en la tienda; sirven para las demostraciones): 4242 4242 4242 4242 y 5555 5555 5555 4444 aprueban; 4000 0000 0000 0002 se rechaza por fondos insuficientes. Una aprobación registra PAGO y ORDEN_COBRO como SIMULADO, con referencia explícita sin cargo real. Un rechazo no crea pedido, no consume stock y conserva el carrito.
 
+## IVA
+
+Por petición de ingeniería, los precios de las presentaciones se guardan **sin IVA** y cada producto registra su porcentaje en `prd_iva_porcentaje__` (15 %). Al pagar, `tienda_operacion` calcula en PostgreSQL: subtotal sin IVA + IVA de cada producto (redondeado a centavos) + envío. Guarda el IVA en `pedido.ped_iva__` y en el resumen del pedido, y la orden de cobro y el pago registran el total con IVA. El envío es gratuito desde $35 con IVA incluido. La migración `supabase/migrations/20261208120000_iva_separado.sql` convierte los precios actuales (precio / 1,15) solo para los productos que aún tienen IVA 0, por lo que puede ejecutarse más de una vez. El panel de inventario registra precios sin IVA y aplica el 15 % por defecto a los productos nuevos.
+
 ## Acceso
 
 Si el inicio de sesión falla, la tienda consulta tienda_correo_registrado (supabase/migrations/20261201120000_correo_registrado.sql) para indicar «El usuario no existe» o «La contraseña es incorrecta». La recuperación de contraseña usa la misma comprobación y traduce al español los límites de envío del servicio (por ejemplo, el intervalo de 60 segundos entre correos). Todos los errores de Supabase se traducen en src/modelos/supabase.js y src/modelos/autenticacion.js.

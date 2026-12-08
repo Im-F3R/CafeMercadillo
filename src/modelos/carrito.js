@@ -2,20 +2,35 @@ import { TIENDA } from '../configuracion.js';
 import { estado } from './estado.js';
 import { buscarProducto } from './catalogo.js';
 
+const redondear = (valor) => Math.round((valor + Number.EPSILON) * 100) / 100;
 
 export const precioLinea = (linea) => linea.unitPrice ?? buscarProducto(linea.id)?.price ?? 0;
 
+export const ivaPorcentaje = (linea) => buscarProducto(linea.id)?.iva ?? 0;
+
+// Subtotal de los productos sin IVA (los precios del catálogo no lo incluyen).
 export const subtotalCarrito = () => estado.cart.reduce((suma, linea) => suma + precioLinea(linea) * linea.qty, 0);
+
+// IVA de cada producto sobre su precio; se redondea al final, igual que en PostgreSQL.
+export const ivaCarrito = () => redondear(estado.cart.reduce(
+  (suma, linea) => suma + precioLinea(linea) * linea.qty * ivaPorcentaje(linea) / 100, 0));
 
 export const cantidadArticulos = () => estado.cart.reduce((suma, linea) => suma + linea.qty, 0);
 
-export function costoEnvio(subtotal = subtotalCarrito()) {
-  return subtotal >= TIENDA.envioGratisDesde || !estado.cart.length ? 0 : TIENDA.costoEnvio;
+// El envío es gratuito cuando los productos con IVA llegan al mínimo.
+export function costoEnvio(subtotal = subtotalCarrito(), iva = ivaCarrito()) {
+  return subtotal + iva >= TIENDA.envioGratisDesde || !estado.cart.length ? 0 : TIENDA.costoEnvio;
 }
 
 export function totalCarrito() {
   const subtotal = subtotalCarrito();
-  return subtotal + costoEnvio(subtotal);
+  const iva = ivaCarrito();
+  return redondear(subtotal + iva + costoEnvio(subtotal, iva));
+}
+
+export function etiquetaIva() {
+  const tasas = [...new Set(estado.cart.map(ivaPorcentaje).filter(Boolean))];
+  return tasas.length === 1 ? `IVA (${tasas[0]} %)` : 'IVA';
 }
 
 export function cantidadEnCarrito(presentacion) {

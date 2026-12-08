@@ -387,6 +387,11 @@ export const faqs = [
     'Inicia sesión y pulsa el corazón de un producto. Tus favoritos se guardan en tu cuenta y están disponibles desde otros dispositivos.',
   ],
   [
+    'Pagos',
+    '¿Los precios incluyen IVA?',
+    'No. Los precios de los productos se muestran sin IVA y el 15 % se suma al pagar. En el carrito y en el pago verás el subtotal sin IVA, el IVA y el total.',
+  ],
+  [
     'Compras',
     '¿Cómo aplico un descuento?',
     'Actualmente no hay cupones habilitados.',
