@@ -1,8 +1,7 @@
 import { TIENDA } from '../configuracion.js';
 import { estado } from './estado.js';
 import { buscarProducto } from './catalogo.js';
-
-const redondear = (valor) => Math.round((valor + Number.EPSILON) * 100) / 100;
+import { aCentavos, deCentavos } from './importes.js';
 
 export const precioLinea = (linea) => linea.unitPrice ?? buscarProducto(linea.id)?.price ?? 0;
 
@@ -11,9 +10,12 @@ export const ivaPorcentaje = (linea) => buscarProducto(linea.id)?.iva ?? 0;
 // Subtotal de los productos sin IVA (los precios del catálogo no lo incluyen).
 export const subtotalCarrito = () => estado.cart.reduce((suma, linea) => suma + precioLinea(linea) * linea.qty, 0);
 
-// IVA de cada producto sobre su precio; se redondea al final, igual que en PostgreSQL.
-export const ivaCarrito = () => redondear(estado.cart.reduce(
-  (suma, linea) => suma + precioLinea(linea) * linea.qty * ivaPorcentaje(linea) / 100, 0));
+// IVA de cada producto sobre su precio; se suma sin redondear y se redondea al final, igual que en PostgreSQL.
+export function ivaCarrito() {
+  const ivaPorDiezMil = estado.cart.reduce(
+    (suma, linea) => suma + aCentavos(precioLinea(linea)) * linea.qty * Math.round(ivaPorcentaje(linea) * 100), 0);
+  return deCentavos(Math.round(ivaPorDiezMil / 10000));
+}
 
 export const cantidadArticulos = () => estado.cart.reduce((suma, linea) => suma + linea.qty, 0);
 
@@ -25,7 +27,7 @@ export function costoEnvio(subtotal = subtotalCarrito(), iva = ivaCarrito()) {
 export function totalCarrito() {
   const subtotal = subtotalCarrito();
   const iva = ivaCarrito();
-  return redondear(subtotal + iva + costoEnvio(subtotal, iva));
+  return deCentavos(aCentavos(subtotal) + aCentavos(iva) + aCentavos(costoEnvio(subtotal, iva)));
 }
 
 export function etiquetaIva() {

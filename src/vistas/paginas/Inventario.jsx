@@ -9,6 +9,7 @@ import { imagenProducto } from '../../modelos/imagenes.js';
 import {
   cargarInventario, crearProducto, guardarPresentacion, eliminarProducto, reactivarProducto,
   presentacionVacia, describirPresentacion, stockTotal, ETIQUETAS_MOLIENDA, STOCK_BAJO,
+  enlazarPrecios, valoresPresentacion, IVA_PRODUCTO_NUEVO,
 } from '../../controladores/administracion.js';
 import { Boton } from '../componentes/Enlace.jsx';
 import { Migas } from '../componentes/Migas.jsx';
@@ -48,7 +49,7 @@ function CampoNumero({ etiqueta, nombre, valor, alCambiar, ...atributos }) {
 
 function FilaNueva({ fila, indice, unidades, moliendas, cambiar, quitar, puedeQuitar, error }) {
   const nombre = (campo) => `p${fila.id}_${campo}`;
-  const actualizar = (campo) => (valor) => cambiar(fila.id, { [campo]: valor });
+  const actualizar = (campo) => (valor) => cambiar(fila.id, enlazarPrecios({}, campo, valor, IVA_PRODUCTO_NUEVO));
   return (
     <fieldset className="admin-variant">
       <legend>Presentación {indice + 1}</legend>
@@ -62,6 +63,7 @@ function FilaNueva({ fila, indice, unidades, moliendas, cambiar, quitar, puedeQu
           <input name={nombre('nombre')} maxLength={60} value={fila.nombre} placeholder={fila.unidad === 'G' ? 'Bolsa' : 'Unidad'} onChange={(e) => actualizar('nombre')(e.target.value)} />
         </label>
         <CampoNumero etiqueta="Precio sin IVA (USD)" nombre={nombre('precio')} valor={fila.precio} alCambiar={actualizar('precio')} min="0.01" step="0.01" />
+        <CampoNumero etiqueta={`Precio con IVA ${IVA_PRODUCTO_NUEVO} % (USD)`} nombre={nombre('precio_iva')} valor={fila.precioIva} alCambiar={actualizar('precioIva')} min="0.01" step="0.01" />
         <CampoNumero etiqueta="Stock" nombre={nombre('stock')} valor={fila.stock} alCambiar={actualizar('stock')} min="0" step="1" inputMode="numeric" />
       </div>
       {error && <p className="field-error" role="alert">{error}</p>}
@@ -120,16 +122,22 @@ function NuevoProducto({ catalogos, alCrear }) {
   );
 }
 
-function FilaPresentacion({ presentacion, alGuardar }) {
-  const [valores, setValores] = useState({ stock: String(presentacion.stock ?? ''), precio: String(presentacion.precio ?? '') });
-  const [guardar, guardando] = useAccion(async () => alGuardar(await guardarPresentacion(presentacion, valores)));
+function FilaPresentacion({ presentacion, iva, alGuardar }) {
+  const [valores, setValores] = useState(() => valoresPresentacion(presentacion, iva));
+  const cambiarValor = (campo) => (e) => setValores((actuales) => enlazarPrecios(actuales, campo, e.target.value, iva));
+  const [guardar, guardando] = useAccion(async () => {
+    const actualizada = await guardarPresentacion(presentacion, valores);
+    setValores(valoresPresentacion(actualizada, iva));
+    alGuardar(actualizada);
+  });
   const descripcion = describirPresentacion(presentacion);
   const bajo = presentacion.estado === 'A' && Number(presentacion.stock || 0) < STOCK_BAJO;
   return (
     <tr className={bajo ? 'low-stock' : undefined}>
       <th scope="row">{descripcion}<span className="admin-code">{presentacion.codigo}</span>{bajo && <span className="unread-mark">Stock bajo</span>}</th>
-      <td><input type="number" min="0.01" step="0.01" aria-label={`Precio sin IVA de ${descripcion}`} value={valores.precio} onChange={(e) => setValores({ ...valores, precio: e.target.value })} /></td>
-      <td><input type="number" min="0" step="1" inputMode="numeric" aria-label={`Stock de ${descripcion}`} value={valores.stock} onChange={(e) => setValores({ ...valores, stock: e.target.value })} /></td>
+      <td><input type="number" min="0.01" step="0.01" aria-label={`Precio sin IVA de ${descripcion}`} value={valores.precio} onChange={cambiarValor('precio')} /></td>
+      <td><input type="number" min="0.01" step="0.01" aria-label={`Precio con IVA de ${descripcion}`} value={valores.precioIva} onChange={cambiarValor('precioIva')} /></td>
+      <td><input type="number" min="0" step="1" inputMode="numeric" aria-label={`Stock de ${descripcion}`} value={valores.stock} onChange={cambiarValor('stock')} /></td>
       <td><button className="chip" type="button" disabled={guardando} onClick={guardar} aria-label={`Guardar ${descripcion}`}>{guardando ? 'Guardando…' : 'Guardar'}</button></td>
     </tr>
   );
@@ -164,9 +172,9 @@ function ProductoAdmin({ producto, alCambiarPresentacion, alEliminar, alReactiva
       </div>
       <table className="admin-table">
         <caption className="sr-only">Presentaciones de {producto.nombre}</caption>
-        <thead><tr><th scope="col">Presentación</th><th scope="col">Precio sin IVA (USD)</th><th scope="col">Stock</th><th scope="col"><span className="sr-only">Acción</span></th></tr></thead>
+        <thead><tr><th scope="col">Presentación</th><th scope="col">Precio sin IVA (USD)</th><th scope="col">Precio con IVA {producto.iva ?? 0} % (USD)</th><th scope="col">Stock</th><th scope="col"><span className="sr-only">Acción</span></th></tr></thead>
         <tbody>
-          {producto.presentaciones.map((p) => <FilaPresentacion key={p.codigo} presentacion={p} alGuardar={alCambiarPresentacion} />)}
+          {producto.presentaciones.map((p) => <FilaPresentacion key={p.codigo} presentacion={p} iva={Number(producto.iva ?? 0)} alGuardar={alCambiarPresentacion} />)}
         </tbody>
       </table>
       <AccionesProducto producto={producto} alEliminar={alEliminar} alReactivar={alReactivar} />

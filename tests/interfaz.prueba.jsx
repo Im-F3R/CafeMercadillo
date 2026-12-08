@@ -393,7 +393,7 @@ async function probarSoporteTecnico(simulado) {
 function crearApiSimulada() {
   const peticiones = [];
   const producto = {
-    codigo: 'P0000001', nombre: 'Café Premium Loja', categoria: 'CAF', categoria_nombre: 'Café', descripcion: 'Café', imagen: '', iva: 0, estado: 'A',
+    codigo: 'P0000001', nombre: 'Café Premium Loja', categoria: 'CAF', categoria_nombre: 'Café', descripcion: 'Café', imagen: '', iva: 15, estado: 'A',
     presentaciones: [
       { codigo: 'V0000101', nombre: 'Bolsa', unidad: 'G', cantidad: 250, molienda: 'MOLIDO_MEDIA', precio: 17.25, stock: 3, estado: 'A' },
       { codigo: 'V0000104', nombre: 'Bolsa', unidad: 'G', cantidad: 250, molienda: 'EN_GRANO', precio: 18, stock: 40, estado: 'A' },
@@ -433,6 +433,17 @@ async function probarInventario(cliente, simulado) {
   assert.match(documento.querySelector('.admin-summary').textContent, /1presentaciones con stock bajo/);
   assert.equal(documento.querySelectorAll('tr.low-stock').length, 1);
 
+  const fila = 'Bolsa · 250 g · Molido medio · filtrado';
+  const valor = (etiqueta) => documento.querySelector(`[aria-label="${etiqueta} de ${fila}"]`).value;
+  assert.deepEqual([valor('Precio sin IVA'), valor('Precio con IVA')], ['17.25', '19.84'], 'con IVA = 17,25 × 1,15');
+  rellenar(`[aria-label="Precio con IVA de ${fila}"]`, '23');
+  assert.equal(valor('Precio sin IVA'), '20.00', 'editar el precio con IVA recalcula el precio sin IVA');
+  rellenar(`[aria-label="Precio sin IVA de ${fila}"]`, '17.25');
+  assert.equal(valor('Precio con IVA'), '19.84', 'y al revés');
+  rellenar(`[aria-label="Precio sin IVA de ${fila}"]`, '8.5');
+  assert.equal(valor('Precio con IVA'), '9.78', '8,50 × 1,15 = 9,775 se redondea a 9,78');
+  rellenar(`[aria-label="Precio sin IVA de ${fila}"]`, '17.25');
+  assert.match(documento.querySelector('.admin-table thead').textContent, /Precio con IVA 15 %/);
   rellenar('[aria-label="Stock de Bolsa · 250 g · Molido medio · filtrado"]', '50');
   await pulsar('[aria-label="Guardar Bolsa · 250 g · Molido medio · filtrado"]');
   const cambio = api.peticiones.find((p) => p.metodo === 'PATCH');
@@ -450,6 +461,10 @@ async function probarInventario(cliente, simulado) {
   rellenar('#campo-descripcion', 'Cocadas artesanales de Catamayo.');
   rellenar('#campo-p1_unidad', 'UND');
   rellenar('#campo-p1_cantidad', '6');
+  rellenar('#campo-p1_precio', '4.5');
+  assert.equal(documento.querySelector('#campo-p1_precio_iva').value, '5.18', 'alta: el precio con IVA se calcula al escribir');
+  rellenar('#campo-p1_precio_iva', '5.75');
+  assert.equal(documento.querySelector('#campo-p1_precio').value, '5.00');
   rellenar('#campo-p1_precio', '4.5');
   rellenar('#campo-p1_stock', '20');
   assert.equal(documento.querySelector('#campo-p1_molienda'), null, 'sin molienda para unidades');
