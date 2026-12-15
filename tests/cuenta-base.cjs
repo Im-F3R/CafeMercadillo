@@ -1,7 +1,8 @@
 const { PGlite } = require('@electric-sql/pglite');
 const fs = require('node:fs');
+const { aplicarModelo } = require('./modelo-base.cjs');
 
-async function crearBaseCuenta() {
+async function crearBaseCuenta({ modelo = true } = {}) {
   const db = new PGlite();
   await db.exec(`create role anon; create role authenticated;
     create schema auth;
@@ -22,6 +23,7 @@ async function crearBaseCuenta() {
     update public.presentacion set pre_stock__=100 where pre_codigo__='V0000101';
     grant usage on schema public,auth to authenticated;`);
   await db.exec(fs.readFileSync('supabase/migrations/20261204103416_direcciones_y_tarjetas_guardadas.sql', 'utf8'));
+  if (modelo) await aplicarModelo(db);
   await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);`);
   return db;
 }

@@ -1,6 +1,7 @@
 const { PGlite } = require('@electric-sql/pglite');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const { aplicarModelo } = require('./modelo-base.cjs');
 
 const USUARIOS = {
   cliente: '00000000-0000-0000-0000-000000000001',
@@ -36,6 +37,7 @@ async function crearBase() {
   assert.equal((await db.query("select has_function_privilege('authenticated','public.soporte_contexto()','execute') as permitido")).rows[0].permitido, false);
   assert.equal((await db.query("select has_function_privilege('service_role','public.soporte_contexto()','execute') as permitido")).rows[0].permitido, false);
   await db.exec('grant usage on schema public, auth to anon, authenticated, service_role;');
+  await aplicarModelo(db);
   return db;
 }
 
@@ -128,10 +130,10 @@ async function probarCola(db, { como, llamar }) {
   await llamar('soporte_resultado_notificacion', lote[1].id, solicitud(), ['cliente@example.test'], null);
   await llamar('soporte_resultado_notificacion', lote[2].id, bloqueo, [], 'Brevo 401');
   await db.exec('reset role');
-  const estados = (await db.query('select estado, error, proximo_intento > now() as espera from public.soporte_notificacion order by id')).rows;
+  const estados = (await db.query('select ntf_estado as estado, ntf_error as error, ntf_proximo_intento > now() as espera from public.soporte_notificacion order by ntf_codigo')).rows;
   assert.deepEqual(estados.map((e) => e.estado), ['enviada', 'procesando', 'fallida']);
   assert.equal(estados[2].espera, true);
-  await db.exec("update public.soporte_notificacion set proximo_intento = now(), enviados = '{tecnico@example.test}' where id = 3");
+  await db.exec("update public.soporte_notificacion set ntf_proximo_intento = now(), ntf_enviados = '{tecnico@example.test}' where ntf_codigo = 3");
   await como('service_role');
   const reintento = await llamar('soporte_reclamar_notificaciones', solicitud(), 10);
   assert.deepEqual(reintento.map((n) => [n.id, n.destinatarios.length]), [[3, 0]], 'no repite destinatarios ya enviados');
@@ -168,8 +170,8 @@ async function probarAccesoDirecto({ como, llamar }, db) {
 
 async function probarIncidenciaSinPropietario({ como, llamar }, db) {
   await db.exec('reset role');
-  const { rows } = await db.query(`insert into public.soporte_incidencia(solicitud,token_hash,nombre,correo,asunto,categoria)
-    values($1,''::bytea,'Visitante','visitante@example.test','Consulta antigua','Cuenta') returning public.soporte_numero(id) as numero`, [solicitud()]);
+  const { rows } = await db.query(`insert into public.soporte_incidencia(inc_solicitud,inc_token_hash,inc_nombre,inc_correo,inc_asunto,inc_categoria)
+    values($1,''::bytea,'Visitante','visitante@example.test','Consulta antigua','Cuenta') returning public.soporte_numero(inc_codigo) as numero`, [solicitud()]);
   const numero = rows[0].numero;
   await como('cliente');
   await assert.rejects(llamar('soporte_incidencia', numero), /No encontramos/, 'NULL no concede acceso a otro cliente');

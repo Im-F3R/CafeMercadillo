@@ -24,7 +24,7 @@ select jsonb_pretty(jsonb_build_object(
       and rel.relname in ('rol', 'usuario', 'usuario_rol', 'soporte_incidencia', 'soporte_mensaje',
                           'soporte_notificacion', 'soporte_auditoria_rol')
   ),
-  'roles', (select jsonb_agg(to_jsonb(r) order by r.rol_codigo__) from public.rol r),
+  'roles', (select jsonb_agg(to_jsonb(r) order by r.rol_codigo) from public.rol r),
   'disparadores', (
     select jsonb_agg(jsonb_build_object('tabla', event_object_table, 'nombre', trigger_name, 'accion', action_statement))
     from information_schema.triggers

@@ -2,6 +2,7 @@
 const { PGlite } = require('@electric-sql/pglite');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const { aplicarModelo } = require('./modelo-base.cjs');
 
 const ADMIN = '00000000-0000-0000-0000-0000000000a1';
 const CLIENTE = '00000000-0000-0000-0000-0000000000c1';
@@ -19,6 +20,7 @@ async function crearBase() {
     insert into public.favorito values ('U2', 'P0000001', current_date);
     insert into public.carrito values ('C1', 'U2', current_date, current_date, 'A');
     insert into public.detalle_carrito values ('V0000101', 'C1', 1, current_date);`);
+  await aplicarModelo(db);
   return db;
 }
 
@@ -118,10 +120,10 @@ async function probarStock(pedir, producto) {
 
 async function probarEliminacion(pedir, db, producto, total) {
   assert.deepEqual((await pedir('DELETE', `/api/admin/productos/${producto.codigo}`, { token: 'token-admin' })).datos, { codigo: producto.codigo, modo: 'eliminado' });
-  assert.equal((await db.query('select count(*)::int as n from public.presentacion where prd_codigo__ = $1', [producto.codigo])).rows[0].n, 0);
+  assert.equal((await db.query('select count(*)::int as n from public.presentacion where prd_codigo = $1', [producto.codigo])).rows[0].n, 0);
   const conHistorial = await pedir('DELETE', '/api/admin/productos/P0000001', { token: 'token-admin' });
   assert.deepEqual(conHistorial.datos, { codigo: 'P0000001', modo: 'desactivado' });
-  const estados = (await db.query("select distinct pre_estado__ as e from public.presentacion where prd_codigo__ = 'P0000001'")).rows;
+  const estados = (await db.query("select distinct pre_estado as e from public.presentacion where prd_codigo = 'P0000001'")).rows;
   assert.deepEqual(estados, [{ e: 'I' }]);
   assert.equal((await db.query('select count(*)::int as n from public.detalle_carrito')).rows[0].n, 0, 'se quita de los carritos');
   assert.equal((await db.query('select count(*)::int as n from public.favorito')).rows[0].n, 1, 'conserva el favorito');

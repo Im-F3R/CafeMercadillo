@@ -85,7 +85,7 @@ Los clientes crean incidencias (`INC-000123`) desde Ayuda y las siguen en Mis in
 
 ## Direcciones y tarjetas de la cuenta
 
-La migración `20261204103416_direcciones_y_tarjetas_guardadas.sql` añade `direccion.dir_predeterminada` y `tarjeta_guardada`. Se aplica antes de publicar la interfaz. Es compatible con el cliente anterior; ambas webs comparten Supabase. Los índices parciales garantizan una sola predeterminada por usuario y las operaciones bloquean su fila de usuario para serializar los cambios.
+La migración `20261204103416_direcciones_y_tarjetas_guardadas.sql` añade `direccion.dir_predeterminada` y `tarjeta_guardada` (hoy `tarjeta_bancaria`, ver «Nombres del modelo»). Se aplica antes de publicar la interfaz. Es compatible con el cliente anterior; ambas webs comparten Supabase. Los índices parciales garantizan una sola predeterminada por usuario y las operaciones bloquean su fila de usuario para serializar los cambios.
 
 El checkout carga la dirección predeterminada (o la primera disponible), permite elegir otra y reutiliza su identificador. Editar sus campos durante el checkout prepara una nueva dirección, que se guarda junto con el pedido. El resumen conserva la dirección original del pedido aunque después se edite la libreta. Las direcciones vinculadas a pedidos no se eliminan. La primera dirección es predeterminada automáticamente; al eliminar una predeterminada sin pedidos se elige otra.
 
@@ -97,7 +97,18 @@ Se retiraron los rótulos de demostración de la interfaz y los testimonios fict
 
 ## Base de datos
 
-Las migraciones database/002-integracion-tienda.sql y database/003-restringir-trigger.sql ya se aplicaron al proyecto existente de 23 tablas. Dependen del esquema original y de la vinculación previa con Auth.
+Las migraciones database/002-integracion-tienda.sql y database/003-restringir-trigger.sql ya se aplicaron al proyecto existente de 23 tablas. Dependen del esquema original y de la vinculación previa con Auth. Esos scripts, el catálogo de `database/` y las migraciones anteriores al 15/12/2026 conservan los nombres de entonces (con `__`): son el historial ya aplicado y no se vuelven a ejecutar.
+
+### Nombres del modelo
+
+La migración `supabase/migrations/20261215120000_modelo_prefijos.sql` alinea la base con el modelo documentado en [documentacion/MODELO-BASE-DATOS.md](documentacion/MODELO-BASE-DATOS.md):
+
+- Quita el sufijo `__` de todos los atributos (`usr_codigo__` → `usr_codigo`).
+- Renombra `tarjeta_guardada` a `tarjeta_bancaria` con el prefijo `trj_`, y da los prefijos `inc_`, `msj_`, `ntf_` y `aud_` a las tablas de soporte; cada `id` pasa a `<prefijo>_codigo`. `usrl_fecha_asignacion` pasa a `uro_fecha_asignacion`.
+- Vuelve a crear las funciones, porque PostgreSQL no actualiza su cuerpo al renombrar columnas. Las respuestas JSON de soporte y tarjetas conservan sus claves, así que la Edge Function de correo no cambia.
+- Termina con una comprobación: si una función que la web puede ejecutar sigue usando un nombre anterior, la migración se cancela entera.
+
+Orden para publicarla: aplicar la migración en Supabase (`supabase db push` o pegarla en el SQL Editor) y **después** publicar la web. La compilación de Vercel lee el catálogo de Supabase con los nombres nuevos, así que falla (sin afectar a la versión publicada) si se hace antes. Entre la migración y la nueva publicación la web anterior no puede leer el catálogo; conviene hacerlo seguido.
 
 En Supabase, Authentication → URL Configuration debe permitir https://cafe-mercadillo.vercel.app/ para confirmación y recuperación. Comprobar entrega de correos antes del uso público.
 
@@ -130,7 +141,7 @@ Tarjetas de prueba (no se muestran en la tienda; sirven para las demostraciones)
 
 ## IVA
 
-Por petición de ingeniería, los precios de las presentaciones se guardan **sin IVA** y cada producto registra su porcentaje en `prd_iva_porcentaje__` (15 %). Al pagar, `tienda_operacion` calcula en PostgreSQL: subtotal sin IVA + IVA de cada producto (redondeado a centavos) + envío. Guarda el IVA en `pedido.ped_iva__` y en el resumen del pedido, y la orden de cobro y el pago registran el total con IVA. El envío es gratuito desde $35 con IVA incluido. La migración `supabase/migrations/20261208120000_iva_separado.sql` convierte los precios actuales (precio / 1,15) solo para los productos que aún tienen IVA 0, por lo que puede ejecutarse más de una vez. El panel de inventario registra precios sin IVA y aplica el 15 % por defecto a los productos nuevos.
+Por petición de ingeniería, los precios de las presentaciones se guardan **sin IVA** y cada producto registra su porcentaje en `prd_iva_porcentaje` (15 %). Al pagar, `tienda_operacion` calcula en PostgreSQL: subtotal sin IVA + IVA de cada producto (redondeado a centavos) + envío. Guarda el IVA en `pedido.ped_iva` y en el resumen del pedido, y la orden de cobro y el pago registran el total con IVA. El envío es gratuito desde $35 con IVA incluido. La migración `supabase/migrations/20261208120000_iva_separado.sql` convierte los precios actuales (precio / 1,15) solo para los productos que aún tienen IVA 0, por lo que puede ejecutarse más de una vez. El panel de inventario registra precios sin IVA y aplica el 15 % por defecto a los productos nuevos.
 
 ## Acceso
 

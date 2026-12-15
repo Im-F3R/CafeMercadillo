@@ -1,6 +1,7 @@
 const { PGlite } = require('@electric-sql/pglite');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const { aplicarModelo } = require('./modelo-base.cjs');
 
 async function probar() {
   const db = new PGlite();
@@ -22,6 +23,9 @@ async function probar() {
     grant usage on schema public,auth to authenticated;
     set role authenticated;
     select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);`);
+  await db.exec('reset role');
+  await aplicarModelo(db);
+  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);`);
   const registrado = async (correo) => (await db.query('select public.tienda_correo_registrado($1) as existe', [correo])).rows[0].existe;
   assert.equal(await registrado(' UNO@example.test '), true);
   assert.equal(await registrado('nadie@example.test'), false);
@@ -31,7 +35,7 @@ async function probar() {
   await operar('favorito', { producto: 'P0000001', guardar: true });
   assert.deepEqual((await cuenta()).favoritos, ['P0000001']);
   await assert.rejects(operar('carrito', { presentacion: 'V0000101', cantidad: 1 }), /existencias/);
-  await db.exec("reset role; update public.presentacion set pre_stock__=3 where pre_codigo__='V0000101'; set role authenticated;");
+  await db.exec("reset role; update public.presentacion set pre_stock=3 where pre_codigo='V0000101'; set role authenticated;");
   await operar('carrito', { presentacion: 'V0000101', cantidad: 2, precio: 0.01 });
   await assert.rejects(operar('carrito', { presentacion: 'V0000101', cantidad: -1 }));
   const pedido = { solicitud: '10000000-0000-0000-0000-000000000001', nombre: 'Uno', telefono: '0999999999', provincia: 'Loja', ciudad: 'Loja', direccion: 'Calle de prueba', referencia: '', metodo: 'TARJDEMO', simulacion: 'APROBADO', total: 0.01 };
@@ -61,14 +65,14 @@ async function probar() {
   assert.equal(nuevo.total, 12);
   assert.equal((await cuenta()).carrito.length, 0);
   await db.exec('reset role');
-  assert.equal(Number((await db.query("select pre_stock__ from public.presentacion where pre_codigo__='V0000101'")).rows[0].pre_stock__), 0);
-  assert.equal((await db.query("select orc_estado__ from public.orden_cobro where ped_codigo__=$1", [pagoSimulado.pedido])).rows[0].orc_estado__, 'SIMULADO');
+  assert.equal(Number((await db.query("select pre_stock from public.presentacion where pre_codigo='V0000101'")).rows[0].pre_stock), 0);
+  assert.equal((await db.query("select orc_estado from public.orden_cobro where ped_codigo=$1", [pagoSimulado.pedido])).rows[0].orc_estado, 'SIMULADO');
   await db.exec('set role authenticated');
   await db.exec("select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false)");
   assert.equal((await cuenta()).pedidos.length, 0);
   assert.equal((await cuenta()).favoritos.length, 0);
   await assert.rejects(operar('carrito', { presentacion: 'V0000101', cantidad: 2 }), /existencias/);
-  await assert.rejects(db.query("update public.pago set pag_estado__='PAGADO'"), /permission/);
+  await assert.rejects(db.query("update public.pago set pag_estado='PAGADO'"), /permission/);
   await db.exec("reset role; set role anon;");
   assert.equal(await registrado('dos@example.test'), true);
   await assert.rejects(cuenta(), /permission/);
