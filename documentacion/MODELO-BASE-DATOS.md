@@ -12,7 +12,7 @@ Leyenda: **PK** clave primaria · **FK** clave foránea (→ tabla referenciada)
 2. [ROL](#rol)
 3. [USUARIO_ROL](#usuario_rol)
 4. [DIRECCION](#direccion)
-5. [TARJETA_GUARDADA](#tarjeta_guardada)
+5. [TARJETA_BANCARIA](#tarjeta_bancaria)
 6. [CATEGORIA](#categoria)
 7. [PRODUCTO](#producto)
 8. [UNIDAD_MEDIDA](#unidad_medida)
@@ -44,7 +44,7 @@ Leyenda: **PK** clave primaria · **FK** clave foránea (→ tabla referenciada)
 | USUARIO_ROL | `ROL_CODIGO` | ROL |
 | USUARIO_ROL | `USR_CODIGO` | USUARIO |
 | DIRECCION | `USR_CODIGO` | USUARIO |
-| TARJETA_GUARDADA | `USR_CODIGO` | USUARIO |
+| TARJETA_BANCARIA | `USR_CODIGO` | USUARIO |
 | PRODUCTO | `CAT_CODIGO` | CATEGORIA |
 | PRESENTACION | `PRD_CODIGO` | PRODUCTO |
 | PRESENTACION | `UNM_CODIGO` | UNIDAD_MEDIDA |
@@ -72,11 +72,11 @@ Leyenda: **PK** clave primaria · **FK** clave foránea (→ tabla referenciada)
 | HISTORIAL_ENTREGA | `EST_CODIGO` | ESTADO_ENTREGA |
 | HISTORIAL_ENTREGA | `USR_CODIGO` | USUARIO |
 | EVIDENCIA_ENTREGA | `HIS_CODIGO` | HISTORIAL_ENTREGA |
-| SOPORTE_INCIDENCIA | `USUARIO_ID` | USUARIO (USR_AUTH_ID) |
-| SOPORTE_MENSAJE | `INCIDENCIA_ID` | SOPORTE_INCIDENCIA |
-| SOPORTE_MENSAJE | `AUTOR_ID` | USUARIO (USR_AUTH_ID) |
-| SOPORTE_NOTIFICACION | `INCIDENCIA_ID` | SOPORTE_INCIDENCIA |
-| SOPORTE_AUDITORIA_ROL | `ADMINISTRADOR` | USUARIO (USR_AUTH_ID) |
+| SOPORTE_INCIDENCIA | `USR_AUTH_ID` | USUARIO (USR_AUTH_ID) |
+| SOPORTE_MENSAJE | `INC_CODIGO` | SOPORTE_INCIDENCIA |
+| SOPORTE_MENSAJE | `MSJ_AUTOR_AUTH_ID` | USUARIO (USR_AUTH_ID) |
+| SOPORTE_NOTIFICACION | `INC_CODIGO` | SOPORTE_INCIDENCIA |
+| SOPORTE_AUDITORIA_ROL | `AUD_ADMINISTRADOR_AUTH_ID` | USUARIO (USR_AUTH_ID) |
 
 ## USUARIO
 
@@ -113,7 +113,7 @@ _Contiene la información general de la asignación de roles a cada usuario_
 |---|---|---|---|---|---|---|
 | 1 | `ROL_CODIGO` | NUMBER(3) | PK, FK → ROL | NN |  | Código del rol asignado; junto con el usuario forma la clave única de la asignación |
 | 2 | `USR_CODIGO` | VARCHAR2(10) | PK, FK → USUARIO | NN |  | Código del usuario al que se asigna el rol |
-| 3 | `USRL_FECHA_ASIGNACION` | DATE |  | NN |  | Fecha en la que se asignó el rol |
+| 3 | `URO_FECHA_ASIGNACION` | DATE |  | NN |  | Fecha en la que se asignó el rol |
 
 ## DIRECCION
 
@@ -133,23 +133,23 @@ _Contiene la información general de las direcciones de entrega de un usuario_
 
 Restricciones: `check (DIR_PREDETERMINADA in (0,1))`
 
-## TARJETA_GUARDADA
+## TARJETA_BANCARIA
 
-_Contiene la información general de las referencias de tarjetas guardadas por un usuario para el pago simulado (sin números completos ni CVV)_
+_Contiene la información general de las referencias de tarjetas bancarias guardadas por un usuario para el pago simulado (sin números completos ni CVV)_
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `CODIGO` | VARCHAR2(36) | PK | NN |  | Código de la tarjeta guardada, sirve como clave que garantiza su registro único |
+| 1 | `TRJ_CODIGO` | VARCHAR2(36) | PK | NN |  | Código de la tarjeta bancaria, sirve como clave que garantiza su registro único |
 | 2 | `USR_CODIGO` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario dueño de la tarjeta |
-| 3 | `MARCA` | VARCHAR2(20) |  | NN |  | Marca de la tarjeta (Visa, Mastercard, American Express, Diners Club, Discover) |
-| 4 | `ULTIMOS` | VARCHAR2(4) |  | NN |  | Últimos cuatro dígitos de la tarjeta |
-| 5 | `MES` | NUMBER(10) |  | NN |  | Mes de vencimiento de la tarjeta |
-| 6 | `ANIO` | NUMBER(10) |  | NN |  | Año de vencimiento de la tarjeta |
-| 7 | `TIPO` | VARCHAR2(10) |  | NN |  | Tipo de tarjeta (Crédito, Débito) |
-| 8 | `PREDETERMINADA` | NUMBER(1) |  | NN | 0 | Indica si es la tarjeta predeterminada del usuario |
-| 9 | `CREADA` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora en que se guardó la tarjeta |
+| 3 | `TRJ_MARCA` | VARCHAR2(20) |  | NN |  | Marca de la tarjeta (Visa, Mastercard, American Express, Diners Club, Discover) |
+| 4 | `TRJ_ULTIMOS` | VARCHAR2(4) |  | NN |  | Últimos cuatro dígitos de la tarjeta |
+| 5 | `TRJ_MES` | NUMBER(10) |  | NN |  | Mes de vencimiento de la tarjeta |
+| 6 | `TRJ_ANIO` | NUMBER(10) |  | NN |  | Año de vencimiento de la tarjeta |
+| 7 | `TRJ_TIPO` | VARCHAR2(10) |  | NN |  | Tipo de tarjeta (Crédito, Débito) |
+| 8 | `TRJ_PREDETERMINADA` | NUMBER(1) |  | NN | 0 | Indica si es la tarjeta predeterminada del usuario |
+| 9 | `TRJ_CREADA` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora en que se guardó la tarjeta |
 
-Restricciones: `check (PREDETERMINADA in (0,1))`
+Restricciones: `check (TRJ_PREDETERMINADA in (0,1))`
 
 ## CATEGORIA
 
@@ -403,21 +403,21 @@ _Contiene la información general de las incidencias que los usuarios envían a 
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `ID` | NUMBER(19) | PK | NN |  | Identificador de la incidencia, sirve como clave que garantiza su registro único (se muestra como INC-000123) |
-| 2 | `SOLICITUD` | VARCHAR2(36) | UQ | NN |  | Identificador de la solicitud que evita registrar la misma incidencia dos veces |
-| 3 | `USUARIO_ID` | VARCHAR2(36) | FK → USUARIO (USR_AUTH_ID) | Sí |  | Cuenta de Supabase Auth del usuario que crea la incidencia |
-| 4 | `TOKEN_HASH` | RAW(32) |  | NN |  | Huella cifrada de un código de acceso reservado para consultas sin cuenta |
-| 5 | `NOMBRE` | VARCHAR2(150) |  | NN |  | Nombre del usuario que crea la incidencia |
-| 6 | `CORREO` | VARCHAR2(254) |  | NN |  | Correo al que se envían los avisos de la incidencia |
-| 7 | `ASUNTO` | VARCHAR2(150) |  | NN |  | Asunto de la incidencia |
-| 8 | `CATEGORIA` | VARCHAR2(20) |  | NN |  | Categoría de la incidencia (Compras, Envíos, Pagos, Cuenta, Otro) |
-| 9 | `ESTADO` | VARCHAR2(30) |  | NN | 'Abierta' | Estado de la incidencia (Abierta, En atención, Esperando al usuario, Resuelta) |
-| 10 | `CREADA` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora de creación de la incidencia |
-| 11 | `ACTUALIZADA` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora de la última actualización de la incidencia |
-| 12 | `ULTIMO_CLIENTE` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora del último mensaje del cliente |
-| 13 | `ULTIMO_SOPORTE` | TIMESTAMP WITH TIME ZONE |  | Sí |  | Fecha y hora de la última respuesta de soporte |
-| 14 | `LEIDO_CLIENTE` | TIMESTAMP WITH TIME ZONE |  | Sí |  | Fecha y hora en que el cliente leyó la incidencia por última vez |
-| 15 | `LEIDO_SOPORTE` | TIMESTAMP WITH TIME ZONE |  | Sí |  | Fecha y hora en que soporte leyó la incidencia por última vez |
+| 1 | `INC_CODIGO` | NUMBER(19) | PK | NN |  | Código de la incidencia, sirve como clave que garantiza su registro único (se muestra como INC-000123) |
+| 2 | `INC_SOLICITUD` | VARCHAR2(36) | UQ | NN |  | Identificador de la solicitud que evita registrar la misma incidencia dos veces |
+| 3 | `USR_AUTH_ID` | VARCHAR2(36) | FK → USUARIO (USR_AUTH_ID) | Sí |  | Cuenta de Supabase Auth del usuario que crea la incidencia |
+| 4 | `INC_TOKEN_HASH` | RAW(32) |  | NN |  | Huella cifrada de un código de acceso reservado para consultas sin cuenta |
+| 5 | `INC_NOMBRE` | VARCHAR2(150) |  | NN |  | Nombre del usuario que crea la incidencia |
+| 6 | `INC_CORREO` | VARCHAR2(254) |  | NN |  | Correo al que se envían los avisos de la incidencia |
+| 7 | `INC_ASUNTO` | VARCHAR2(150) |  | NN |  | Asunto de la incidencia |
+| 8 | `INC_CATEGORIA` | VARCHAR2(20) |  | NN |  | Categoría de la incidencia (Compras, Envíos, Pagos, Cuenta, Otro) |
+| 9 | `INC_ESTADO` | VARCHAR2(30) |  | NN | 'Abierta' | Estado de la incidencia (Abierta, En atención, Esperando al usuario, Resuelta) |
+| 10 | `INC_CREADA` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora de creación de la incidencia |
+| 11 | `INC_ACTUALIZADA` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora de la última actualización de la incidencia |
+| 12 | `INC_ULTIMO_CLIENTE` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora del último mensaje del cliente |
+| 13 | `INC_ULTIMO_SOPORTE` | TIMESTAMP WITH TIME ZONE |  | Sí |  | Fecha y hora de la última respuesta de soporte |
+| 14 | `INC_LEIDO_CLIENTE` | TIMESTAMP WITH TIME ZONE |  | Sí |  | Fecha y hora en que el cliente leyó la incidencia por última vez |
+| 15 | `INC_LEIDO_SOPORTE` | TIMESTAMP WITH TIME ZONE |  | Sí |  | Fecha y hora en que soporte leyó la incidencia por última vez |
 
 ## SOPORTE_MENSAJE
 
@@ -425,13 +425,13 @@ _Contiene la información general de los mensajes de la conversación de una inc
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `ID` | NUMBER(19) | PK | NN |  | Identificador del mensaje, sirve como clave que garantiza su registro único |
-| 2 | `INCIDENCIA_ID` | NUMBER(19) | FK → SOPORTE_INCIDENCIA | NN |  | Identificador de la incidencia a la que pertenece el mensaje |
-| 3 | `SOLICITUD` | VARCHAR2(36) | UQ | NN |  | Identificador de la solicitud que evita registrar el mismo mensaje dos veces |
-| 4 | `AUTOR_ID` | VARCHAR2(36) | FK → USUARIO (USR_AUTH_ID) | Sí |  | Cuenta de Supabase Auth de quien escribe el mensaje |
-| 5 | `AUTOR` | VARCHAR2(10) |  | NN |  | Tipo de autor del mensaje (Cliente, Soporte, Sistema) |
-| 6 | `TEXTO` | VARCHAR2(2000) |  | NN |  | Contenido del mensaje |
-| 7 | `CREADO` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora del mensaje |
+| 1 | `MSJ_CODIGO` | NUMBER(19) | PK | NN |  | Código del mensaje, sirve como clave que garantiza su registro único |
+| 2 | `INC_CODIGO` | NUMBER(19) | FK → SOPORTE_INCIDENCIA | NN |  | Código de la incidencia a la que pertenece el mensaje |
+| 3 | `MSJ_SOLICITUD` | VARCHAR2(36) | UQ | NN |  | Identificador de la solicitud que evita registrar el mismo mensaje dos veces |
+| 4 | `MSJ_AUTOR_AUTH_ID` | VARCHAR2(36) | FK → USUARIO (USR_AUTH_ID) | Sí |  | Cuenta de Supabase Auth de quien escribe el mensaje |
+| 5 | `MSJ_AUTOR` | VARCHAR2(10) |  | NN |  | Tipo de autor del mensaje (Cliente, Soporte, Sistema) |
+| 6 | `MSJ_TEXTO` | VARCHAR2(2000) |  | NN |  | Contenido del mensaje |
+| 7 | `MSJ_CREADO` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora del mensaje |
 
 ## SOPORTE_NOTIFICACION
 
@@ -439,16 +439,16 @@ _Contiene la información general de la cola de avisos por correo de las inciden
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `ID` | NUMBER(19) | PK | NN |  | Identificador del aviso, sirve como clave que garantiza su registro único |
-| 2 | `INCIDENCIA_ID` | NUMBER(19) | FK → SOPORTE_INCIDENCIA | NN |  | Identificador de la incidencia que genera el aviso |
-| 3 | `AUDIENCIA` | VARCHAR2(10) |  | NN |  | Destinatarios del aviso (soporte o cliente) |
-| 4 | `CREADA` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora de creación del aviso |
-| 5 | `ESTADO` | VARCHAR2(15) |  | NN | 'pendiente' | Estado del envío (pendiente, procesando, enviada, fallida) |
-| 6 | `INTENTOS` | NUMBER(10) |  | NN | 0 | Número de intentos de envío |
-| 7 | `PROXIMO_INTENTO` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora del próximo intento de envío |
-| 8 | `BLOQUEO` | VARCHAR2(36) |  | Sí |  | Identificador del proceso que está enviando el aviso |
-| 9 | `ENVIADOS` | VARCHAR2(4000) |  | NN |  | Lista de correos a los que ya se envió el aviso |
-| 10 | `ERROR` | VARCHAR2(500) |  | Sí |  | Último error del envío |
+| 1 | `NTF_CODIGO` | NUMBER(19) | PK | NN |  | Código del aviso, sirve como clave que garantiza su registro único |
+| 2 | `INC_CODIGO` | NUMBER(19) | FK → SOPORTE_INCIDENCIA | NN |  | Código de la incidencia que genera el aviso |
+| 3 | `NTF_AUDIENCIA` | VARCHAR2(10) |  | NN |  | Destinatarios del aviso (soporte o cliente) |
+| 4 | `NTF_CREADA` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora de creación del aviso |
+| 5 | `NTF_ESTADO` | VARCHAR2(15) |  | NN | 'pendiente' | Estado del envío (pendiente, procesando, enviada, fallida) |
+| 6 | `NTF_INTENTOS` | NUMBER(10) |  | NN | 0 | Número de intentos de envío |
+| 7 | `NTF_PROXIMO_INTENTO` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora del próximo intento de envío |
+| 8 | `NTF_BLOQUEO` | VARCHAR2(36) |  | Sí |  | Identificador del proceso que está enviando el aviso |
+| 9 | `NTF_ENVIADOS` | VARCHAR2(4000) |  | NN |  | Lista de correos a los que ya se envió el aviso |
+| 10 | `NTF_ERROR` | VARCHAR2(500) |  | Sí |  | Último error del envío |
 
 ## SOPORTE_AUDITORIA_ROL
 
@@ -456,11 +456,11 @@ _Contiene la información general del registro de cambios de roles realizados po
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `ID` | NUMBER(19) | PK | NN |  | Identificador del registro, sirve como clave que garantiza su registro único |
-| 2 | `ADMINISTRADOR` | VARCHAR2(36) | FK → USUARIO (USR_AUTH_ID) | NN |  | Cuenta de Supabase Auth del administrador que realizó el cambio |
-| 3 | `USUARIO` | VARCHAR2(254) |  | NN |  | Correo del usuario al que se le cambió el rol |
-| 4 | `ROL` | VARCHAR2(30) |  | NN |  | Nombre del rol asignado o retirado |
-| 5 | `CONCEDIDO` | NUMBER(1) |  | NN |  | Indica si el rol se asignó (verdadero) o se retiró (falso) |
-| 6 | `CREADA` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora del cambio de rol |
+| 1 | `AUD_CODIGO` | NUMBER(19) | PK | NN |  | Código del registro, sirve como clave que garantiza su registro único |
+| 2 | `AUD_ADMINISTRADOR_AUTH_ID` | VARCHAR2(36) | FK → USUARIO (USR_AUTH_ID) | NN |  | Cuenta de Supabase Auth del administrador que realizó el cambio |
+| 3 | `AUD_USUARIO` | VARCHAR2(254) |  | NN |  | Correo del usuario al que se le cambió el rol |
+| 4 | `AUD_ROL` | VARCHAR2(30) |  | NN |  | Nombre del rol asignado o retirado |
+| 5 | `AUD_CONCEDIDO` | NUMBER(1) |  | NN |  | Indica si el rol se asignó (verdadero) o se retiró (falso) |
+| 6 | `AUD_CREADA` | TIMESTAMP WITH TIME ZONE |  | NN | SYSTIMESTAMP | Fecha y hora del cambio de rol |
 
-Restricciones: `check (CONCEDIDO in (0,1))`
+Restricciones: `check (AUD_CONCEDIDO in (0,1))`

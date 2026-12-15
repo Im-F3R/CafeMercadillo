@@ -235,10 +235,10 @@ drop trigger TIB_SOPORTE_NOTIFICACION
 drop trigger TUB_SOPORTE_NOTIFICACION
 /
 
-drop trigger TIB_TARJETA_GUARDADA
+drop trigger TIB_TARJETA_BANCARIA
 /
 
-drop trigger TUB_TARJETA_GUARDADA
+drop trigger TUB_TARJETA_BANCARIA
 /
 
 drop trigger TDB_UNIDAD_MEDIDA
@@ -426,16 +426,16 @@ drop index USR_MSJ_FK
 drop table SOPORTE_MENSAJE cascade constraints
 /
 
-drop index INC_NOT_FK
+drop index INC_NTF_FK
 /
 
 drop table SOPORTE_NOTIFICACION cascade constraints
 /
 
-drop index USR_TAR_FK
+drop index USR_TRJ_FK
 /
 
-drop table TARJETA_GUARDADA cascade constraints
+drop table TARJETA_BANCARIA cascade constraints
 /
 
 drop table UNIDAD_MEDIDA cascade constraints
@@ -1015,14 +1015,14 @@ create table ROL (
 /* Table: SOPORTE_AUDITORIA_ROL                                 */
 /*==============================================================*/
 create table SOPORTE_AUDITORIA_ROL (
-   ID                         NUMBER(19)                     not null,
-   ADMINISTRADOR              VARCHAR2(36)                   not null,
-   USUARIO                    VARCHAR2(254)                  not null,
-   ROL                        VARCHAR2(30)                   not null,
-   CONCEDIDO                  NUMBER(1)                      not null,
-   CREADA                     TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
-   constraint CKC_AUD_BOOL1 check (CONCEDIDO in (0,1)),
-   constraint PK_SOPORTE_AUDITORIA_ROL primary key (ID)
+   AUD_CODIGO                 NUMBER(19)                     not null,
+   AUD_ADMINISTRADOR_AUTH_ID  VARCHAR2(36)                   not null,
+   AUD_USUARIO                VARCHAR2(254)                  not null,
+   AUD_ROL                    VARCHAR2(30)                   not null,
+   AUD_CONCEDIDO              NUMBER(1)                      not null,
+   AUD_CREADA                 TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
+   constraint CKC_AUD_BOOL1 check (AUD_CONCEDIDO in (0,1)),
+   constraint PK_SOPORTE_AUDITORIA_ROL primary key (AUD_CODIGO)
 )
    tablespace DATOS
 /
@@ -1031,7 +1031,7 @@ create table SOPORTE_AUDITORIA_ROL (
 /* Index: USR_AUD_FK                                            */
 /*==============================================================*/
 create index USR_AUD_FK on SOPORTE_AUDITORIA_ROL (
-   ADMINISTRADOR ASC
+   AUD_ADMINISTRADOR_AUTH_ID ASC
 )
 tablespace INDICES
 /
@@ -1040,23 +1040,23 @@ tablespace INDICES
 /* Table: SOPORTE_INCIDENCIA                                    */
 /*==============================================================*/
 create table SOPORTE_INCIDENCIA (
-   ID                         NUMBER(19)                     not null,
-   SOLICITUD                  VARCHAR2(36)                   not null,
-   USUARIO_ID                 VARCHAR2(36),
-   TOKEN_HASH                 RAW(32)                        not null,
-   NOMBRE                     VARCHAR2(150)                  not null,
-   CORREO                     VARCHAR2(254)                  not null,
-   ASUNTO                     VARCHAR2(150)                  not null,
-   CATEGORIA                  VARCHAR2(20)                   not null,
-   ESTADO                     VARCHAR2(30) default 'Abierta' not null,
-   CREADA                     TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
-   ACTUALIZADA                TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
-   ULTIMO_CLIENTE             TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
-   ULTIMO_SOPORTE             TIMESTAMP WITH TIME ZONE,
-   LEIDO_CLIENTE              TIMESTAMP WITH TIME ZONE,
-   LEIDO_SOPORTE              TIMESTAMP WITH TIME ZONE,
-   constraint AK_SOPORTE_INCIDENCIA_1 unique (SOLICITUD),
-   constraint PK_SOPORTE_INCIDENCIA primary key (ID)
+   INC_CODIGO                 NUMBER(19)                     not null,
+   INC_SOLICITUD              VARCHAR2(36)                   not null,
+   USR_AUTH_ID                VARCHAR2(36),
+   INC_TOKEN_HASH             RAW(32)                        not null,
+   INC_NOMBRE                 VARCHAR2(150)                  not null,
+   INC_CORREO                 VARCHAR2(254)                  not null,
+   INC_ASUNTO                 VARCHAR2(150)                  not null,
+   INC_CATEGORIA              VARCHAR2(20)                   not null,
+   INC_ESTADO                 VARCHAR2(30) default 'Abierta' not null,
+   INC_CREADA                 TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
+   INC_ACTUALIZADA            TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
+   INC_ULTIMO_CLIENTE         TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
+   INC_ULTIMO_SOPORTE         TIMESTAMP WITH TIME ZONE,
+   INC_LEIDO_CLIENTE          TIMESTAMP WITH TIME ZONE,
+   INC_LEIDO_SOPORTE          TIMESTAMP WITH TIME ZONE,
+   constraint AK_SOPORTE_INCIDENCIA_1 unique (INC_SOLICITUD),
+   constraint PK_SOPORTE_INCIDENCIA primary key (INC_CODIGO)
 )
    tablespace DATOS
 /
@@ -1065,7 +1065,7 @@ create table SOPORTE_INCIDENCIA (
 /* Index: USR_INC_FK                                            */
 /*==============================================================*/
 create index USR_INC_FK on SOPORTE_INCIDENCIA (
-   USUARIO_ID ASC
+   USR_AUTH_ID ASC
 )
 tablespace INDICES
 /
@@ -1074,15 +1074,15 @@ tablespace INDICES
 /* Table: SOPORTE_MENSAJE                                       */
 /*==============================================================*/
 create table SOPORTE_MENSAJE (
-   ID                         NUMBER(19)                     not null,
-   INCIDENCIA_ID              NUMBER(19)                     not null,
-   SOLICITUD                  VARCHAR2(36)                   not null,
-   AUTOR_ID                   VARCHAR2(36),
-   AUTOR                      VARCHAR2(10)                   not null,
-   TEXTO                      VARCHAR2(2000)                 not null,
-   CREADO                     TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
-   constraint AK_SOPORTE_MENSAJE_1 unique (SOLICITUD),
-   constraint PK_SOPORTE_MENSAJE primary key (ID)
+   MSJ_CODIGO                 NUMBER(19)                     not null,
+   INC_CODIGO                 NUMBER(19)                     not null,
+   MSJ_SOLICITUD              VARCHAR2(36)                   not null,
+   MSJ_AUTOR_AUTH_ID          VARCHAR2(36),
+   MSJ_AUTOR                  VARCHAR2(10)                   not null,
+   MSJ_TEXTO                  VARCHAR2(2000)                 not null,
+   MSJ_CREADO                 TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
+   constraint AK_SOPORTE_MENSAJE_1 unique (MSJ_SOLICITUD),
+   constraint PK_SOPORTE_MENSAJE primary key (MSJ_CODIGO)
 )
    tablespace DATOS
 /
@@ -1091,7 +1091,7 @@ create table SOPORTE_MENSAJE (
 /* Index: INC_MSJ_FK                                            */
 /*==============================================================*/
 create index INC_MSJ_FK on SOPORTE_MENSAJE (
-   INCIDENCIA_ID ASC
+   INC_CODIGO ASC
 )
 tablespace INDICES
 /
@@ -1100,7 +1100,7 @@ tablespace INDICES
 /* Index: USR_MSJ_FK                                            */
 /*==============================================================*/
 create index USR_MSJ_FK on SOPORTE_MENSAJE (
-   AUTOR_ID ASC
+   MSJ_AUTOR_AUTH_ID ASC
 )
 tablespace INDICES
 /
@@ -1109,53 +1109,53 @@ tablespace INDICES
 /* Table: SOPORTE_NOTIFICACION                                  */
 /*==============================================================*/
 create table SOPORTE_NOTIFICACION (
-   ID                         NUMBER(19)                     not null,
-   INCIDENCIA_ID              NUMBER(19)                     not null,
-   AUDIENCIA                  VARCHAR2(10)                   not null,
-   CREADA                     TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
-   ESTADO                     VARCHAR2(15) default 'pendiente' not null,
-   INTENTOS                   NUMBER(10) default 0           not null,
-   PROXIMO_INTENTO            TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
-   BLOQUEO                    VARCHAR2(36),
-   ENVIADOS                   VARCHAR2(4000)                 not null,
-   ERROR                      VARCHAR2(500),
-   constraint PK_SOPORTE_NOTIFICACION primary key (ID)
+   NTF_CODIGO                 NUMBER(19)                     not null,
+   INC_CODIGO                 NUMBER(19)                     not null,
+   NTF_AUDIENCIA              VARCHAR2(10)                   not null,
+   NTF_CREADA                 TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
+   NTF_ESTADO                 VARCHAR2(15) default 'pendiente' not null,
+   NTF_INTENTOS               NUMBER(10) default 0           not null,
+   NTF_PROXIMO_INTENTO        TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
+   NTF_BLOQUEO                VARCHAR2(36),
+   NTF_ENVIADOS               VARCHAR2(4000)                 not null,
+   NTF_ERROR                  VARCHAR2(500),
+   constraint PK_SOPORTE_NOTIFICACION primary key (NTF_CODIGO)
 )
    tablespace DATOS
 /
 
 /*==============================================================*/
-/* Index: INC_NOT_FK                                            */
+/* Index: INC_NTF_FK                                            */
 /*==============================================================*/
-create index INC_NOT_FK on SOPORTE_NOTIFICACION (
-   INCIDENCIA_ID ASC
+create index INC_NTF_FK on SOPORTE_NOTIFICACION (
+   INC_CODIGO ASC
 )
 tablespace INDICES
 /
 
 /*==============================================================*/
-/* Table: TARJETA_GUARDADA                                      */
+/* Table: TARJETA_BANCARIA                                      */
 /*==============================================================*/
-create table TARJETA_GUARDADA (
-   CODIGO                     VARCHAR2(36)                   not null,
+create table TARJETA_BANCARIA (
+   TRJ_CODIGO                 VARCHAR2(36)                   not null,
    USR_CODIGO                 VARCHAR2(10)                   not null,
-   MARCA                      VARCHAR2(20)                   not null,
-   ULTIMOS                    VARCHAR2(4)                    not null,
-   MES                        NUMBER(10)                     not null,
-   ANIO                       NUMBER(10)                     not null,
-   TIPO                       VARCHAR2(10)                   not null,
-   PREDETERMINADA             NUMBER(1) default 0            not null,
-   CREADA                     TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
-   constraint CKC_TAR_BOOL1 check (PREDETERMINADA in (0,1)),
-   constraint PK_TARJETA_GUARDADA primary key (CODIGO)
+   TRJ_MARCA                  VARCHAR2(20)                   not null,
+   TRJ_ULTIMOS                VARCHAR2(4)                    not null,
+   TRJ_MES                    NUMBER(10)                     not null,
+   TRJ_ANIO                   NUMBER(10)                     not null,
+   TRJ_TIPO                   VARCHAR2(10)                   not null,
+   TRJ_PREDETERMINADA         NUMBER(1) default 0            not null,
+   TRJ_CREADA                 TIMESTAMP WITH TIME ZONE default SYSTIMESTAMP not null,
+   constraint CKC_TRJ_BOOL1 check (TRJ_PREDETERMINADA in (0,1)),
+   constraint PK_TARJETA_BANCARIA primary key (TRJ_CODIGO)
 )
    tablespace DATOS
 /
 
 /*==============================================================*/
-/* Index: USR_TAR_FK                                            */
+/* Index: USR_TRJ_FK                                            */
 /*==============================================================*/
-create index USR_TAR_FK on TARJETA_GUARDADA (
+create index USR_TRJ_FK on TARJETA_BANCARIA (
    USR_CODIGO ASC
 )
 tablespace INDICES
@@ -1199,7 +1199,7 @@ create table USUARIO (
 create table USUARIO_ROL (
    ROL_CODIGO                 NUMBER(3)                      not null,
    USR_CODIGO                 VARCHAR2(10)                   not null,
-   USRL_FECHA_ASIGNACION      DATE                           not null,
+   URO_FECHA_ASIGNACION      DATE                           not null,
    constraint PK_USUARIO_ROL primary key (ROL_CODIGO, USR_CODIGO)
 )
    tablespace DATOS
@@ -4059,16 +4059,16 @@ declare
     dummy            integer;
     found            boolean;
     --  Declaration of InsertChildParentExist constraint for the parent "USUARIO"
-    cursor cpk1_soporte_auditoria_rol(var_administrador varchar) is
+    cursor cpk1_soporte_auditoria_rol(var_aud_administrador_auth_id varchar) is
        select 1
        from   USUARIO
-       where  USR_AUTH_ID = var_administrador
-        and   var_administrador is not null;
+       where  USR_AUTH_ID = var_aud_administrador_auth_id
+        and   var_aud_administrador_auth_id is not null;
 
 begin
     --  Parent "USUARIO" must exist when inserting a child in "SOPORTE_AUDITORIA_ROL"
-    if :new.ADMINISTRADOR is not null then
-       open  cpk1_soporte_auditoria_rol(:new.ADMINISTRADOR);
+    if :new.AUD_ADMINISTRADOR_AUTH_ID is not null then
+       open  cpk1_soporte_auditoria_rol(:new.AUD_ADMINISTRADOR_AUTH_ID);
        fetch cpk1_soporte_auditoria_rol into dummy;
        found := cpk1_soporte_auditoria_rol%FOUND;
        close cpk1_soporte_auditoria_rol;
@@ -4089,8 +4089,8 @@ end;
 
 
 create trigger TUB_SOPORTE_AUDITORIA_ROL before update
-of ID,
-   ADMINISTRADOR
+of AUD_CODIGO,
+   AUD_ADMINISTRADOR_AUTH_ID
 on SOPORTE_AUDITORIA_ROL for each row
 declare
     integrity_error  exception;
@@ -4100,17 +4100,17 @@ declare
     found            boolean;
     seq NUMBER;
     --  Declaration of UpdateChildParentExist constraint for the parent "USUARIO"
-    cursor cpk1_soporte_auditoria_rol(var_administrador varchar) is
+    cursor cpk1_soporte_auditoria_rol(var_aud_administrador_auth_id varchar) is
        select 1
        from   USUARIO
-       where  USR_AUTH_ID = var_administrador
-        and   var_administrador is not null;
+       where  USR_AUTH_ID = var_aud_administrador_auth_id
+        and   var_aud_administrador_auth_id is not null;
 
 begin
     seq := IntegrityPackage.GetNestLevel;
     --  Parent "USUARIO" must exist when updating a child in "SOPORTE_AUDITORIA_ROL"
-    if (:new.ADMINISTRADOR is not null) and (seq = 0) then
-       open  cpk1_soporte_auditoria_rol(:new.ADMINISTRADOR);
+    if (:new.AUD_ADMINISTRADOR_AUTH_ID is not null) and (seq = 0) then
+       open  cpk1_soporte_auditoria_rol(:new.AUD_ADMINISTRADOR_AUTH_ID);
        fetch cpk1_soporte_auditoria_rol into dummy;
        found := cpk1_soporte_auditoria_rol%FOUND;
        close cpk1_soporte_auditoria_rol;
@@ -4139,21 +4139,21 @@ declare
     dummy            integer;
     found            boolean;
     --  Declaration of DeleteParentRestrict constraint for "SOPORTE_MENSAJE"
-    cursor cfk1_soporte_mensaje(var_id number) is
+    cursor cfk1_soporte_mensaje(var_inc_codigo number) is
        select 1
        from   SOPORTE_MENSAJE
-       where  INCIDENCIA_ID = var_id
-        and   var_id is not null;
+       where  INC_CODIGO = var_inc_codigo
+        and   var_inc_codigo is not null;
     --  Declaration of DeleteParentRestrict constraint for "SOPORTE_NOTIFICACION"
-    cursor cfk2_soporte_notificacion(var_id number) is
+    cursor cfk2_soporte_notificacion(var_inc_codigo number) is
        select 1
        from   SOPORTE_NOTIFICACION
-       where  INCIDENCIA_ID = var_id
-        and   var_id is not null;
+       where  INC_CODIGO = var_inc_codigo
+        and   var_inc_codigo is not null;
 
 begin
     --  Cannot delete parent "SOPORTE_INCIDENCIA" if children still exist in "SOPORTE_MENSAJE"
-    open  cfk1_soporte_mensaje(:old.ID);
+    open  cfk1_soporte_mensaje(:old.INC_CODIGO);
     fetch cfk1_soporte_mensaje into dummy;
     found := cfk1_soporte_mensaje%FOUND;
     close cfk1_soporte_mensaje;
@@ -4164,7 +4164,7 @@ begin
     end if;
 
     --  Cannot delete parent "SOPORTE_INCIDENCIA" if children still exist in "SOPORTE_NOTIFICACION"
-    open  cfk2_soporte_notificacion(:old.ID);
+    open  cfk2_soporte_notificacion(:old.INC_CODIGO);
     fetch cfk2_soporte_notificacion into dummy;
     found := cfk2_soporte_notificacion%FOUND;
     close cfk2_soporte_notificacion;
@@ -4192,16 +4192,16 @@ declare
     dummy            integer;
     found            boolean;
     --  Declaration of InsertChildParentExist constraint for the parent "USUARIO"
-    cursor cpk1_soporte_incidencia(var_usuario_id varchar) is
+    cursor cpk1_soporte_incidencia(var_usr_auth_id varchar) is
        select 1
        from   USUARIO
-       where  USR_AUTH_ID = var_usuario_id
-        and   var_usuario_id is not null;
+       where  USR_AUTH_ID = var_usr_auth_id
+        and   var_usr_auth_id is not null;
 
 begin
     --  Parent "USUARIO" must exist when inserting a child in "SOPORTE_INCIDENCIA"
-    if :new.USUARIO_ID is not null then
-       open  cpk1_soporte_incidencia(:new.USUARIO_ID);
+    if :new.USR_AUTH_ID is not null then
+       open  cpk1_soporte_incidencia(:new.USR_AUTH_ID);
        fetch cpk1_soporte_incidencia into dummy;
        found := cpk1_soporte_incidencia%FOUND;
        close cpk1_soporte_incidencia;
@@ -4222,8 +4222,8 @@ end;
 
 
 create trigger TUB_SOPORTE_INCIDENCIA before update
-of ID,
-   USUARIO_ID
+of INC_CODIGO,
+   USR_AUTH_ID
 on SOPORTE_INCIDENCIA for each row
 declare
     integrity_error  exception;
@@ -4233,29 +4233,29 @@ declare
     found            boolean;
     seq NUMBER;
     --  Declaration of UpdateChildParentExist constraint for the parent "USUARIO"
-    cursor cpk1_soporte_incidencia(var_usuario_id varchar) is
+    cursor cpk1_soporte_incidencia(var_usr_auth_id varchar) is
        select 1
        from   USUARIO
-       where  USR_AUTH_ID = var_usuario_id
-        and   var_usuario_id is not null;
+       where  USR_AUTH_ID = var_usr_auth_id
+        and   var_usr_auth_id is not null;
     --  Declaration of UpdateParentRestrict constraint for "SOPORTE_MENSAJE"
-    cursor cfk1_soporte_mensaje(var_id number) is
+    cursor cfk1_soporte_mensaje(var_inc_codigo number) is
        select 1
        from   SOPORTE_MENSAJE
-       where  INCIDENCIA_ID = var_id
-        and   var_id is not null;
+       where  INC_CODIGO = var_inc_codigo
+        and   var_inc_codigo is not null;
     --  Declaration of UpdateParentRestrict constraint for "SOPORTE_NOTIFICACION"
-    cursor cfk2_soporte_notificacion(var_id number) is
+    cursor cfk2_soporte_notificacion(var_inc_codigo number) is
        select 1
        from   SOPORTE_NOTIFICACION
-       where  INCIDENCIA_ID = var_id
-        and   var_id is not null;
+       where  INC_CODIGO = var_inc_codigo
+        and   var_inc_codigo is not null;
 
 begin
     seq := IntegrityPackage.GetNestLevel;
     --  Parent "USUARIO" must exist when updating a child in "SOPORTE_INCIDENCIA"
-    if (:new.USUARIO_ID is not null) and (seq = 0) then
-       open  cpk1_soporte_incidencia(:new.USUARIO_ID);
+    if (:new.USR_AUTH_ID is not null) and (seq = 0) then
+       open  cpk1_soporte_incidencia(:new.USR_AUTH_ID);
        fetch cpk1_soporte_incidencia into dummy;
        found := cpk1_soporte_incidencia%FOUND;
        close cpk1_soporte_incidencia;
@@ -4267,8 +4267,8 @@ begin
     end if;
 
     --  Cannot modify parent code in "SOPORTE_INCIDENCIA" if children still exist in "SOPORTE_MENSAJE"
-    if (updating('ID') and :old.ID != :new.ID) then
-       open  cfk1_soporte_mensaje(:old.ID);
+    if (updating('INC_CODIGO') and :old.INC_CODIGO != :new.INC_CODIGO) then
+       open  cfk1_soporte_mensaje(:old.INC_CODIGO);
        fetch cfk1_soporte_mensaje into dummy;
        found := cfk1_soporte_mensaje%FOUND;
        close cfk1_soporte_mensaje;
@@ -4280,8 +4280,8 @@ begin
     end if;
 
     --  Cannot modify parent code in "SOPORTE_INCIDENCIA" if children still exist in "SOPORTE_NOTIFICACION"
-    if (updating('ID') and :old.ID != :new.ID) then
-       open  cfk2_soporte_notificacion(:old.ID);
+    if (updating('INC_CODIGO') and :old.INC_CODIGO != :new.INC_CODIGO) then
+       open  cfk2_soporte_notificacion(:old.INC_CODIGO);
        fetch cfk2_soporte_notificacion into dummy;
        found := cfk2_soporte_notificacion%FOUND;
        close cfk2_soporte_notificacion;
@@ -4310,22 +4310,22 @@ declare
     dummy            integer;
     found            boolean;
     --  Declaration of InsertChildParentExist constraint for the parent "SOPORTE_INCIDENCIA"
-    cursor cpk1_soporte_mensaje(var_incidencia_id number) is
+    cursor cpk1_soporte_mensaje(var_inc_codigo number) is
        select 1
        from   SOPORTE_INCIDENCIA
-       where  ID = var_incidencia_id
-        and   var_incidencia_id is not null;
+       where  INC_CODIGO = var_inc_codigo
+        and   var_inc_codigo is not null;
     --  Declaration of InsertChildParentExist constraint for the parent "USUARIO"
-    cursor cpk2_soporte_mensaje(var_autor_id varchar) is
+    cursor cpk2_soporte_mensaje(var_msj_autor_auth_id varchar) is
        select 1
        from   USUARIO
-       where  USR_AUTH_ID = var_autor_id
-        and   var_autor_id is not null;
+       where  USR_AUTH_ID = var_msj_autor_auth_id
+        and   var_msj_autor_auth_id is not null;
 
 begin
     --  Parent "SOPORTE_INCIDENCIA" must exist when inserting a child in "SOPORTE_MENSAJE"
-    if :new.INCIDENCIA_ID is not null then
-       open  cpk1_soporte_mensaje(:new.INCIDENCIA_ID);
+    if :new.INC_CODIGO is not null then
+       open  cpk1_soporte_mensaje(:new.INC_CODIGO);
        fetch cpk1_soporte_mensaje into dummy;
        found := cpk1_soporte_mensaje%FOUND;
        close cpk1_soporte_mensaje;
@@ -4337,8 +4337,8 @@ begin
     end if;
 
     --  Parent "USUARIO" must exist when inserting a child in "SOPORTE_MENSAJE"
-    if :new.AUTOR_ID is not null then
-       open  cpk2_soporte_mensaje(:new.AUTOR_ID);
+    if :new.MSJ_AUTOR_AUTH_ID is not null then
+       open  cpk2_soporte_mensaje(:new.MSJ_AUTOR_AUTH_ID);
        fetch cpk2_soporte_mensaje into dummy;
        found := cpk2_soporte_mensaje%FOUND;
        close cpk2_soporte_mensaje;
@@ -4359,9 +4359,9 @@ end;
 
 
 create trigger TUB_SOPORTE_MENSAJE before update
-of ID,
-   INCIDENCIA_ID,
-   AUTOR_ID
+of MSJ_CODIGO,
+   INC_CODIGO,
+   MSJ_AUTOR_AUTH_ID
 on SOPORTE_MENSAJE for each row
 declare
     integrity_error  exception;
@@ -4371,23 +4371,23 @@ declare
     found            boolean;
     seq NUMBER;
     --  Declaration of UpdateChildParentExist constraint for the parent "SOPORTE_INCIDENCIA"
-    cursor cpk1_soporte_mensaje(var_incidencia_id number) is
+    cursor cpk1_soporte_mensaje(var_inc_codigo number) is
        select 1
        from   SOPORTE_INCIDENCIA
-       where  ID = var_incidencia_id
-        and   var_incidencia_id is not null;
+       where  INC_CODIGO = var_inc_codigo
+        and   var_inc_codigo is not null;
     --  Declaration of UpdateChildParentExist constraint for the parent "USUARIO"
-    cursor cpk2_soporte_mensaje(var_autor_id varchar) is
+    cursor cpk2_soporte_mensaje(var_msj_autor_auth_id varchar) is
        select 1
        from   USUARIO
-       where  USR_AUTH_ID = var_autor_id
-        and   var_autor_id is not null;
+       where  USR_AUTH_ID = var_msj_autor_auth_id
+        and   var_msj_autor_auth_id is not null;
 
 begin
     seq := IntegrityPackage.GetNestLevel;
     --  Parent "SOPORTE_INCIDENCIA" must exist when updating a child in "SOPORTE_MENSAJE"
-    if (:new.INCIDENCIA_ID is not null) and (seq = 0) then
-       open  cpk1_soporte_mensaje(:new.INCIDENCIA_ID);
+    if (:new.INC_CODIGO is not null) and (seq = 0) then
+       open  cpk1_soporte_mensaje(:new.INC_CODIGO);
        fetch cpk1_soporte_mensaje into dummy;
        found := cpk1_soporte_mensaje%FOUND;
        close cpk1_soporte_mensaje;
@@ -4399,8 +4399,8 @@ begin
     end if;
 
     --  Parent "USUARIO" must exist when updating a child in "SOPORTE_MENSAJE"
-    if (:new.AUTOR_ID is not null) and (seq = 0) then
-       open  cpk2_soporte_mensaje(:new.AUTOR_ID);
+    if (:new.MSJ_AUTOR_AUTH_ID is not null) and (seq = 0) then
+       open  cpk2_soporte_mensaje(:new.MSJ_AUTOR_AUTH_ID);
        fetch cpk2_soporte_mensaje into dummy;
        found := cpk2_soporte_mensaje%FOUND;
        close cpk2_soporte_mensaje;
@@ -4429,16 +4429,16 @@ declare
     dummy            integer;
     found            boolean;
     --  Declaration of InsertChildParentExist constraint for the parent "SOPORTE_INCIDENCIA"
-    cursor cpk1_soporte_notificacion(var_incidencia_id number) is
+    cursor cpk1_soporte_notificacion(var_inc_codigo number) is
        select 1
        from   SOPORTE_INCIDENCIA
-       where  ID = var_incidencia_id
-        and   var_incidencia_id is not null;
+       where  INC_CODIGO = var_inc_codigo
+        and   var_inc_codigo is not null;
 
 begin
     --  Parent "SOPORTE_INCIDENCIA" must exist when inserting a child in "SOPORTE_NOTIFICACION"
-    if :new.INCIDENCIA_ID is not null then
-       open  cpk1_soporte_notificacion(:new.INCIDENCIA_ID);
+    if :new.INC_CODIGO is not null then
+       open  cpk1_soporte_notificacion(:new.INC_CODIGO);
        fetch cpk1_soporte_notificacion into dummy;
        found := cpk1_soporte_notificacion%FOUND;
        close cpk1_soporte_notificacion;
@@ -4459,8 +4459,8 @@ end;
 
 
 create trigger TUB_SOPORTE_NOTIFICACION before update
-of ID,
-   INCIDENCIA_ID
+of NTF_CODIGO,
+   INC_CODIGO
 on SOPORTE_NOTIFICACION for each row
 declare
     integrity_error  exception;
@@ -4470,17 +4470,17 @@ declare
     found            boolean;
     seq NUMBER;
     --  Declaration of UpdateChildParentExist constraint for the parent "SOPORTE_INCIDENCIA"
-    cursor cpk1_soporte_notificacion(var_incidencia_id number) is
+    cursor cpk1_soporte_notificacion(var_inc_codigo number) is
        select 1
        from   SOPORTE_INCIDENCIA
-       where  ID = var_incidencia_id
-        and   var_incidencia_id is not null;
+       where  INC_CODIGO = var_inc_codigo
+        and   var_inc_codigo is not null;
 
 begin
     seq := IntegrityPackage.GetNestLevel;
     --  Parent "SOPORTE_INCIDENCIA" must exist when updating a child in "SOPORTE_NOTIFICACION"
-    if (:new.INCIDENCIA_ID is not null) and (seq = 0) then
-       open  cpk1_soporte_notificacion(:new.INCIDENCIA_ID);
+    if (:new.INC_CODIGO is not null) and (seq = 0) then
+       open  cpk1_soporte_notificacion(:new.INC_CODIGO);
        fetch cpk1_soporte_notificacion into dummy;
        found := cpk1_soporte_notificacion%FOUND;
        close cpk1_soporte_notificacion;
@@ -4500,8 +4500,8 @@ end;
 /
 
 
-create trigger TIB_TARJETA_GUARDADA before insert
-on TARJETA_GUARDADA for each row
+create trigger TIB_TARJETA_BANCARIA before insert
+on TARJETA_BANCARIA for each row
 declare
     integrity_error  exception;
     errno            integer;
@@ -4509,22 +4509,22 @@ declare
     dummy            integer;
     found            boolean;
     --  Declaration of InsertChildParentExist constraint for the parent "USUARIO"
-    cursor cpk1_tarjeta_guardada(var_usr_codigo varchar) is
+    cursor cpk1_tarjeta_bancaria(var_usr_codigo varchar) is
        select 1
        from   USUARIO
        where  USR_CODIGO = var_usr_codigo
         and   var_usr_codigo is not null;
 
 begin
-    --  Parent "USUARIO" must exist when inserting a child in "TARJETA_GUARDADA"
+    --  Parent "USUARIO" must exist when inserting a child in "TARJETA_BANCARIA"
     if :new.USR_CODIGO is not null then
-       open  cpk1_tarjeta_guardada(:new.USR_CODIGO);
-       fetch cpk1_tarjeta_guardada into dummy;
-       found := cpk1_tarjeta_guardada%FOUND;
-       close cpk1_tarjeta_guardada;
+       open  cpk1_tarjeta_bancaria(:new.USR_CODIGO);
+       fetch cpk1_tarjeta_bancaria into dummy;
+       found := cpk1_tarjeta_bancaria%FOUND;
+       close cpk1_tarjeta_bancaria;
        if not found then
           errno  := -20002;
-          errmsg := 'Parent does not exist in "USUARIO". Cannot create child in "TARJETA_GUARDADA".';
+          errmsg := 'Parent does not exist in "USUARIO". Cannot create child in "TARJETA_BANCARIA".';
           raise integrity_error;
        end if;
     end if;
@@ -4538,10 +4538,10 @@ end;
 /
 
 
-create trigger TUB_TARJETA_GUARDADA before update
-of CODIGO,
+create trigger TUB_TARJETA_BANCARIA before update
+of TRJ_CODIGO,
    USR_CODIGO
-on TARJETA_GUARDADA for each row
+on TARJETA_BANCARIA for each row
 declare
     integrity_error  exception;
     errno            integer;
@@ -4550,7 +4550,7 @@ declare
     found            boolean;
     seq NUMBER;
     --  Declaration of UpdateChildParentExist constraint for the parent "USUARIO"
-    cursor cpk1_tarjeta_guardada(var_usr_codigo varchar) is
+    cursor cpk1_tarjeta_bancaria(var_usr_codigo varchar) is
        select 1
        from   USUARIO
        where  USR_CODIGO = var_usr_codigo
@@ -4558,15 +4558,15 @@ declare
 
 begin
     seq := IntegrityPackage.GetNestLevel;
-    --  Parent "USUARIO" must exist when updating a child in "TARJETA_GUARDADA"
+    --  Parent "USUARIO" must exist when updating a child in "TARJETA_BANCARIA"
     if (:new.USR_CODIGO is not null) and (seq = 0) then
-       open  cpk1_tarjeta_guardada(:new.USR_CODIGO);
-       fetch cpk1_tarjeta_guardada into dummy;
-       found := cpk1_tarjeta_guardada%FOUND;
-       close cpk1_tarjeta_guardada;
+       open  cpk1_tarjeta_bancaria(:new.USR_CODIGO);
+       fetch cpk1_tarjeta_bancaria into dummy;
+       found := cpk1_tarjeta_bancaria%FOUND;
+       close cpk1_tarjeta_bancaria;
        if not found then
           errno  := -20003;
-          errmsg := 'Parent does not exist in "USUARIO". Cannot update child in "TARJETA_GUARDADA".';
+          errmsg := 'Parent does not exist in "USUARIO". Cannot update child in "TARJETA_BANCARIA".';
           raise integrity_error;
        end if;
     end if;
@@ -4709,7 +4709,7 @@ declare
     cursor cfk8_soporte_auditoria_rol(var_usr_auth_id varchar) is
        select 1
        from   SOPORTE_AUDITORIA_ROL
-       where  ADMINISTRADOR = var_usr_auth_id
+       where  AUD_ADMINISTRADOR_AUTH_ID = var_usr_auth_id
         and   var_usr_auth_id is not null;
     --  Declaration of DeleteParentRestrict constraint for "USUARIO_ROL"
     cursor cfk9_usuario_rol(var_usr_codigo varchar) is
@@ -4821,16 +4821,16 @@ begin
     IntegrityPackage.NextNestLevel;
     --  Set parent code of "USUARIO" to NULL in child "SOPORTE_INCIDENCIA"
     update SOPORTE_INCIDENCIA
-     set   USUARIO_ID = NULL
-    where  USUARIO_ID = :old.USR_AUTH_ID;
+     set   USR_AUTH_ID = NULL
+    where  USR_AUTH_ID = :old.USR_AUTH_ID;
 
     --  Set parent code of "USUARIO" to NULL in child "SOPORTE_MENSAJE"
     update SOPORTE_MENSAJE
-     set   AUTOR_ID = NULL
-    where  AUTOR_ID = :old.USR_AUTH_ID;
+     set   MSJ_AUTOR_AUTH_ID = NULL
+    where  MSJ_AUTOR_AUTH_ID = :old.USR_AUTH_ID;
 
-    --  Delete all children in "TARJETA_GUARDADA"
-    delete TARJETA_GUARDADA
+    --  Delete all children in "TARJETA_BANCARIA"
+    delete TARJETA_BANCARIA
     where  USR_CODIGO = :old.USR_CODIGO;
 
     IntegrityPackage.PreviousNestLevel;
@@ -4900,24 +4900,24 @@ declare
     cursor cfk8_soporte_auditoria_rol(var_usr_auth_id varchar) is
        select 1
        from   SOPORTE_AUDITORIA_ROL
-       where  ADMINISTRADOR = var_usr_auth_id
+       where  AUD_ADMINISTRADOR_AUTH_ID = var_usr_auth_id
         and   var_usr_auth_id is not null;
     --  Declaration of UpdateParentRestrict constraint for "SOPORTE_INCIDENCIA"
     cursor cfk9_soporte_incidencia(var_usr_auth_id varchar) is
        select 1
        from   SOPORTE_INCIDENCIA
-       where  USUARIO_ID = var_usr_auth_id
+       where  USR_AUTH_ID = var_usr_auth_id
         and   var_usr_auth_id is not null;
     --  Declaration of UpdateParentRestrict constraint for "SOPORTE_MENSAJE"
     cursor cfk10_soporte_mensaje(var_usr_auth_id varchar) is
        select 1
        from   SOPORTE_MENSAJE
-       where  AUTOR_ID = var_usr_auth_id
+       where  MSJ_AUTOR_AUTH_ID = var_usr_auth_id
         and   var_usr_auth_id is not null;
-    --  Declaration of UpdateParentRestrict constraint for "TARJETA_GUARDADA"
-    cursor cfk11_tarjeta_guardada(var_usr_codigo varchar) is
+    --  Declaration of UpdateParentRestrict constraint for "TARJETA_BANCARIA"
+    cursor cfk11_tarjeta_bancaria(var_usr_codigo varchar) is
        select 1
-       from   TARJETA_GUARDADA
+       from   TARJETA_BANCARIA
        where  USR_CODIGO = var_usr_codigo
         and   var_usr_codigo is not null;
     --  Declaration of UpdateParentRestrict constraint for "USUARIO_ROL"
@@ -5058,15 +5058,15 @@ begin
        end if;
     end if;
 
-    --  Cannot modify parent code in "USUARIO" if children still exist in "TARJETA_GUARDADA"
+    --  Cannot modify parent code in "USUARIO" if children still exist in "TARJETA_BANCARIA"
     if (updating('USR_CODIGO') and :old.USR_CODIGO != :new.USR_CODIGO) then
-       open  cfk11_tarjeta_guardada(:old.USR_CODIGO);
-       fetch cfk11_tarjeta_guardada into dummy;
-       found := cfk11_tarjeta_guardada%FOUND;
-       close cfk11_tarjeta_guardada;
+       open  cfk11_tarjeta_bancaria(:old.USR_CODIGO);
+       fetch cfk11_tarjeta_bancaria into dummy;
+       found := cfk11_tarjeta_bancaria%FOUND;
+       close cfk11_tarjeta_bancaria;
        if found then
           errno  := -20005;
-          errmsg := 'Children still exist in "TARJETA_GUARDADA". Cannot modify parent code in "USUARIO".';
+          errmsg := 'Children still exist in "TARJETA_BANCARIA". Cannot modify parent code in "USUARIO".';
           raise integrity_error;
        end if;
     end if;
@@ -5493,13 +5493,13 @@ INSERT INTO USUARIO (USR_CODIGO, USR_NOMBRE, USR_CORREO, USR_TELEFONO, USR_PASSW
 -- SECCIÓN 10: ROLES POR USUARIO
 --==================================================================--
 -- Datos ficticios de demostración.
-INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, USRL_FECHA_ASIGNACION) VALUES (1, 'U000000001', DATE '2026-11-20');
-INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, USRL_FECHA_ASIGNACION) VALUES (2, 'U000000001', DATE '2026-11-20');
-INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, USRL_FECHA_ASIGNACION) VALUES (1, 'U000000002', DATE '2026-11-20');
-INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, USRL_FECHA_ASIGNACION) VALUES (3, 'U000000002', DATE '2026-11-20');
-INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, USRL_FECHA_ASIGNACION) VALUES (1, 'U000000003', DATE '2026-11-20');
-INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, USRL_FECHA_ASIGNACION) VALUES (1, 'U000000004', DATE '2026-11-20');
-INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, USRL_FECHA_ASIGNACION) VALUES (1, 'U000000005', DATE '2026-11-20');
+INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, URO_FECHA_ASIGNACION) VALUES (1, 'U000000001', DATE '2026-11-20');
+INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, URO_FECHA_ASIGNACION) VALUES (2, 'U000000001', DATE '2026-11-20');
+INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, URO_FECHA_ASIGNACION) VALUES (1, 'U000000002', DATE '2026-11-20');
+INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, URO_FECHA_ASIGNACION) VALUES (3, 'U000000002', DATE '2026-11-20');
+INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, URO_FECHA_ASIGNACION) VALUES (1, 'U000000003', DATE '2026-11-20');
+INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, URO_FECHA_ASIGNACION) VALUES (1, 'U000000004', DATE '2026-11-20');
+INSERT INTO USUARIO_ROL (ROL_CODIGO, USR_CODIGO, URO_FECHA_ASIGNACION) VALUES (1, 'U000000005', DATE '2026-11-20');
 
 --==================================================================--
 -- SECCIÓN 11: DIRECCIONES
@@ -5509,10 +5509,10 @@ INSERT INTO DIRECCION (DIR_CODIGO, USR_CODIGO, DIR_PROVINCIA, DIR_CIUDAD, DIR_CA
 INSERT INTO DIRECCION (DIR_CODIGO, USR_CODIGO, DIR_PROVINCIA, DIR_CIUDAD, DIR_CALLE_PRINCIPAL, DIR_CALLE_SECUNDARIA, DIR_NUMERO, DIR_REFERENCIA, DIR_PREDETERMINADA) VALUES ('D000000002', 'U000000004', 'Loja', 'Catamayo', 'Av. Isidro Ayora', NULL, '45', 'Frente al parque central', 1);
 
 --==================================================================--
--- SECCIÓN 12: TARJETAS GUARDADAS
+-- SECCIÓN 12: TARJETAS BANCARIAS
 --==================================================================--
 -- Datos ficticios de demostración.
-INSERT INTO TARJETA_GUARDADA (CODIGO, USR_CODIGO, MARCA, ULTIMOS, MES, ANIO, TIPO, PREDETERMINADA, CREADA) VALUES ('20000000-0000-4000-8000-000000000001', 'U000000003', 'Visa', '4242', 8, 2029, 'Crédito', 1, TIMESTAMP '2026-12-01 09:55:00 -05:00');
+INSERT INTO TARJETA_BANCARIA (TRJ_CODIGO, USR_CODIGO, TRJ_MARCA, TRJ_ULTIMOS, TRJ_MES, TRJ_ANIO, TRJ_TIPO, TRJ_PREDETERMINADA, TRJ_CREADA) VALUES ('20000000-0000-4000-8000-000000000001', 'U000000003', 'Visa', '4242', 8, 2029, 'Crédito', 1, TIMESTAMP '2026-12-01 09:55:00 -05:00');
 
 --==================================================================--
 -- SECCIÓN 13: FAVORITOS
@@ -5599,27 +5599,27 @@ INSERT INTO EVIDENCIA_ENTREGA (EVI_CODIGO, HIS_CODIGO, EVI_IMAGEN_URL, EVI_FECHA
 -- SECCIÓN 25: INCIDENCIAS DE SOPORTE
 --==================================================================--
 -- Datos ficticios de demostración.
-INSERT INTO SOPORTE_INCIDENCIA (ID, SOLICITUD, USUARIO_ID, TOKEN_HASH, NOMBRE, CORREO, ASUNTO, CATEGORIA, ESTADO, CREADA, ACTUALIZADA, ULTIMO_CLIENTE, ULTIMO_SOPORTE, LEIDO_CLIENTE, LEIDO_SOPORTE) VALUES (1, '30000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004', HEXTORAW('AB0EF21F18F4870F8CBAE428EDACB86175913DB8F60E8BF5BA88098B8AE92EBF'), 'Luis Mora', 'luis.mora@example.com', 'Consulta sobre mi pedido PED000000002', 'Envíos', 'Esperando al usuario', TIMESTAMP '2026-12-03 10:00:00 -05:00', TIMESTAMP '2026-12-03 11:00:01 -05:00', TIMESTAMP '2026-12-03 10:00:00 -05:00', TIMESTAMP '2026-12-03 11:00:00 -05:00', NULL, TIMESTAMP '2026-12-03 11:00:01 -05:00');
+INSERT INTO SOPORTE_INCIDENCIA (INC_CODIGO, INC_SOLICITUD, USR_AUTH_ID, INC_TOKEN_HASH, INC_NOMBRE, INC_CORREO, INC_ASUNTO, INC_CATEGORIA, INC_ESTADO, INC_CREADA, INC_ACTUALIZADA, INC_ULTIMO_CLIENTE, INC_ULTIMO_SOPORTE, INC_LEIDO_CLIENTE, INC_LEIDO_SOPORTE) VALUES (1, '30000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004', HEXTORAW('AB0EF21F18F4870F8CBAE428EDACB86175913DB8F60E8BF5BA88098B8AE92EBF'), 'Luis Mora', 'luis.mora@example.com', 'Consulta sobre mi pedido PED000000002', 'Envíos', 'Esperando al usuario', TIMESTAMP '2026-12-03 10:00:00 -05:00', TIMESTAMP '2026-12-03 11:00:01 -05:00', TIMESTAMP '2026-12-03 10:00:00 -05:00', TIMESTAMP '2026-12-03 11:00:00 -05:00', NULL, TIMESTAMP '2026-12-03 11:00:01 -05:00');
 
 --==================================================================--
 -- SECCIÓN 26: MENSAJES DE SOPORTE
 --==================================================================--
 -- Datos ficticios de demostración.
-INSERT INTO SOPORTE_MENSAJE (ID, INCIDENCIA_ID, SOLICITUD, AUTOR_ID, AUTOR, TEXTO, CREADO) VALUES (1, 1, '30000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004', 'Cliente', '¿Cuándo llega mi pedido PED000000002?', TIMESTAMP '2026-12-03 10:00:00 -05:00');
-INSERT INTO SOPORTE_MENSAJE (ID, INCIDENCIA_ID, SOLICITUD, AUTOR_ID, AUTOR, TEXTO, CREADO) VALUES (2, 1, '30000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000002', 'Soporte', 'Hola Luis, tu pedido sale mañana y llega en 3 a 5 días hábiles.', TIMESTAMP '2026-12-03 11:00:00 -05:00');
-INSERT INTO SOPORTE_MENSAJE (ID, INCIDENCIA_ID, SOLICITUD, AUTOR_ID, AUTOR, TEXTO, CREADO) VALUES (3, 1, '30000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000002', 'Sistema', 'Estado cambiado de «Abierta» a «Esperando al usuario».', TIMESTAMP '2026-12-03 11:00:01 -05:00');
+INSERT INTO SOPORTE_MENSAJE (MSJ_CODIGO, INC_CODIGO, MSJ_SOLICITUD, MSJ_AUTOR_AUTH_ID, MSJ_AUTOR, MSJ_TEXTO, MSJ_CREADO) VALUES (1, 1, '30000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004', 'Cliente', '¿Cuándo llega mi pedido PED000000002?', TIMESTAMP '2026-12-03 10:00:00 -05:00');
+INSERT INTO SOPORTE_MENSAJE (MSJ_CODIGO, INC_CODIGO, MSJ_SOLICITUD, MSJ_AUTOR_AUTH_ID, MSJ_AUTOR, MSJ_TEXTO, MSJ_CREADO) VALUES (2, 1, '30000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000002', 'Soporte', 'Hola Luis, tu pedido sale mañana y llega en 3 a 5 días hábiles.', TIMESTAMP '2026-12-03 11:00:00 -05:00');
+INSERT INTO SOPORTE_MENSAJE (MSJ_CODIGO, INC_CODIGO, MSJ_SOLICITUD, MSJ_AUTOR_AUTH_ID, MSJ_AUTOR, MSJ_TEXTO, MSJ_CREADO) VALUES (3, 1, '30000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000002', 'Sistema', 'Estado cambiado de «Abierta» a «Esperando al usuario».', TIMESTAMP '2026-12-03 11:00:01 -05:00');
 
 --==================================================================--
 -- SECCIÓN 27: NOTIFICACIONES DE SOPORTE
 --==================================================================--
 -- Datos ficticios de demostración.
-INSERT INTO SOPORTE_NOTIFICACION (ID, INCIDENCIA_ID, AUDIENCIA, CREADA, ESTADO, INTENTOS, PROXIMO_INTENTO, BLOQUEO, ENVIADOS, ERROR) VALUES (1, 1, 'soporte', TIMESTAMP '2026-12-03 10:00:00 -05:00', 'enviada', 1, TIMESTAMP '2026-12-03 10:10:00 -05:00', NULL, 'soporte@example.com', NULL);
-INSERT INTO SOPORTE_NOTIFICACION (ID, INCIDENCIA_ID, AUDIENCIA, CREADA, ESTADO, INTENTOS, PROXIMO_INTENTO, BLOQUEO, ENVIADOS, ERROR) VALUES (2, 1, 'cliente', TIMESTAMP '2026-12-03 11:00:00 -05:00', 'enviada', 1, TIMESTAMP '2026-12-03 11:10:00 -05:00', NULL, 'luis.mora@example.com', NULL);
+INSERT INTO SOPORTE_NOTIFICACION (NTF_CODIGO, INC_CODIGO, NTF_AUDIENCIA, NTF_CREADA, NTF_ESTADO, NTF_INTENTOS, NTF_PROXIMO_INTENTO, NTF_BLOQUEO, NTF_ENVIADOS, NTF_ERROR) VALUES (1, 1, 'soporte', TIMESTAMP '2026-12-03 10:00:00 -05:00', 'enviada', 1, TIMESTAMP '2026-12-03 10:10:00 -05:00', NULL, 'soporte@example.com', NULL);
+INSERT INTO SOPORTE_NOTIFICACION (NTF_CODIGO, INC_CODIGO, NTF_AUDIENCIA, NTF_CREADA, NTF_ESTADO, NTF_INTENTOS, NTF_PROXIMO_INTENTO, NTF_BLOQUEO, NTF_ENVIADOS, NTF_ERROR) VALUES (2, 1, 'cliente', TIMESTAMP '2026-12-03 11:00:00 -05:00', 'enviada', 1, TIMESTAMP '2026-12-03 11:10:00 -05:00', NULL, 'luis.mora@example.com', NULL);
 
 --==================================================================--
 -- SECCIÓN 28: AUDITORÍA DE ROLES
 --==================================================================--
 -- Datos ficticios de demostración.
-INSERT INTO SOPORTE_AUDITORIA_ROL (ID, ADMINISTRADOR, USUARIO, ROL, CONCEDIDO, CREADA) VALUES (1, '00000000-0000-4000-8000-000000000001', 'soporte@example.com', 'SOPORTE', 1, TIMESTAMP '2026-12-01 08:30:00 -05:00');
+INSERT INTO SOPORTE_AUDITORIA_ROL (AUD_CODIGO, AUD_ADMINISTRADOR_AUTH_ID, AUD_USUARIO, AUD_ROL, AUD_CONCEDIDO, AUD_CREADA) VALUES (1, '00000000-0000-4000-8000-000000000001', 'soporte@example.com', 'SOPORTE', 1, TIMESTAMP '2026-12-01 08:30:00 -05:00');
 
 commit;
