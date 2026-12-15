@@ -46,13 +46,13 @@ export function pesoDeUnidad(unidad, cantidad) {
 
 export function varianteVista(v) {
   return {
-    code: v.pre_codigo__,
-    productCode: v.prd_codigo__,
-    price: numeroOpcional(v.pre_precio__),
-    stock: numeroOpcional(v.pre_stock__),
-    weight: pesoDeUnidad(v.unm_codigo__, v.pre_cantidad__),
-    presentation: presentacionDeMolienda(v.pre_molienda__),
-    grind: MOLIENDAS[v.pre_molienda__] || '',
+    code: v.pre_codigo,
+    productCode: v.prd_codigo,
+    price: numeroOpcional(v.pre_precio),
+    stock: numeroOpcional(v.pre_stock),
+    weight: pesoDeUnidad(v.unm_codigo, v.pre_cantidad),
+    presentation: presentacionDeMolienda(v.pre_molienda),
+    grind: MOLIENDAS[v.pre_molienda] || '',
   };
 }
 
@@ -65,28 +65,28 @@ export function capitalizar(texto) {
 }
 
 export function nombreCategoria(categorias, codigo) {
-  return categorias.find((c) => c.cat_codigo__ === codigo)?.cat_nombre__ || '';
+  return categorias.find((c) => c.cat_codigo === codigo)?.cat_nombre || '';
 }
 
 // Los productos y presentaciones desactivados desde administración no se muestran en la tienda.
 const estaActivo = (columna) => (registro) => registro[columna] === 'A';
 
 export function productoVista(registro, categorias, variantes) {
-  const opciones = variantes.filter((v) => v.prd_codigo__ === registro.prd_codigo__).map(varianteVista);
-  const descripcion = registro.prd_descripcion__ || '';
+  const opciones = variantes.filter((v) => v.prd_codigo === registro.prd_codigo).map(varianteVista);
+  const descripcion = registro.prd_descripcion || '';
   return {
-    id: idProducto(registro.prd_codigo__),
-    code: registro.prd_codigo__,
-    name: registro.prd_nombre__,
+    id: idProducto(registro.prd_codigo),
+    code: registro.prd_codigo,
+    name: registro.prd_nombre,
     description: descripcion,
-    category: nombreCategoria(categorias, registro.cat_codigo__),
-    image: imagenSegura(registro.prd_imagen_url__),
+    category: nombreCategoria(categorias, registro.cat_codigo),
+    image: imagenSegura(registro.prd_imagen_url),
     origin: extraerDeDescripcion(descripcion, /Origen de referencia: ([^,]+),/, 'Loja'),
     roast: capitalizar(extraerDeDescripcion(descripcion, /Tostado ([^,]+),/, '')),
     variants: opciones,
     price: opciones.find((v) => v.price !== null)?.price || 0,
     // Los precios se guardan sin IVA; el porcentaje de cada producto se suma al pagar.
-    iva: Number(registro.prd_iva_porcentaje__ ?? 0),
+    iva: Number(registro.prd_iva_porcentaje ?? 0),
     presentation: opciones[0]?.presentation || 'Unidad',
     weight: opciones[0]?.weight || 'Unidad',
     stock: opciones.some((v) => v.stock > 0 && v.price !== null),
@@ -95,22 +95,22 @@ export function productoVista(registro, categorias, variantes) {
 
 export function consultarTablasCatalogo() {
   return Promise.all([
-    resultadoConsulta(obtenerBaseDatos().from('producto').select('prd_codigo__,cat_codigo__,prd_nombre__,prd_descripcion__,prd_imagen_url__,prd_iva_porcentaje__,prd_estado__').order('prd_codigo__')),
-    resultadoConsulta(obtenerBaseDatos().from('categoria').select('cat_codigo__,cat_nombre__')),
-    resultadoConsulta(obtenerBaseDatos().from('presentacion').select('pre_codigo__,prd_codigo__,unm_codigo__,pre_cantidad__,pre_molienda__,pre_precio__,pre_stock__,pre_estado__').order('pre_codigo__')),
-    resultadoConsulta(obtenerBaseDatos().from('metodo_pago').select('met_codigo__,met_nombre__')),
+    resultadoConsulta(obtenerBaseDatos().from('producto').select('prd_codigo,cat_codigo,prd_nombre,prd_descripcion,prd_imagen_url,prd_iva_porcentaje,prd_estado').order('prd_codigo')),
+    resultadoConsulta(obtenerBaseDatos().from('categoria').select('cat_codigo,cat_nombre')),
+    resultadoConsulta(obtenerBaseDatos().from('presentacion').select('pre_codigo,prd_codigo,unm_codigo,pre_cantidad,pre_molienda,pre_precio,pre_stock,pre_estado').order('pre_codigo')),
+    resultadoConsulta(obtenerBaseDatos().from('metodo_pago').select('met_codigo,met_nombre')),
   ]);
 }
 
 export async function cargarCatalogoRemoto() {
   const [registros, categorias, variantes, metodos] = await consultarTablasCatalogo();
-  const activas = variantes.filter(estaActivo('pre_estado__'));
-  const lista = registros.filter(estaActivo('prd_estado__')).map((registro) => productoVista(registro, categorias, activas));
+  const activas = variantes.filter(estaActivo('pre_estado'));
+  const lista = registros.filter(estaActivo('prd_estado')).map((registro) => productoVista(registro, categorias, activas));
   actualizarEstado({ products: lista, metodosPago: metodos, catalogoRemoto: true });
 }
 
 export function metodosDisponibles() {
-  return estado.metodosPago.filter((m) => m.met_codigo__ === TIENDA.metodoTarjeta);
+  return estado.metodosPago.filter((m) => m.met_codigo === TIENDA.metodoTarjeta);
 }
 
 export function buscarVariante(producto, presentacion, peso, molienda = '') {

@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { crearBaseCuenta } = require('./cuenta-base.cjs');
+const { aplicarModelo } = require('./modelo-base.cjs');
 
 const MIGRACION = fs.readFileSync('supabase/migrations/20261208120000_iva_separado.sql', 'utf8');
 
@@ -19,7 +20,7 @@ async function leer(db, sql, parametros = []) {
 }
 
 async function probar() {
-  const db = await crearBaseCuenta();
+  const db = await crearBaseCuenta({ modelo: false });
   try {
     const operar = async (accion, datos) => (await db.query('select public.tienda_operacion($1,$2::jsonb) as resultado', [accion, JSON.stringify(datos)])).rows[0].resultado;
     const cuenta = async () => (await db.query('select public.tienda_cuenta() as datos')).rows[0].datos;
@@ -40,6 +41,11 @@ async function probar() {
     const [sinConvertir] = await leer(db, 'select count(*)::int as n from public.producto where prd_iva_porcentaje__ <> 15');
     assert.equal(sinConvertir.n, 0);
 
+    // La migración del modelo (posterior al IVA) conserva el cálculo del impuesto con los nombres nuevos.
+    await db.exec('reset role');
+    await aplicarModelo(db);
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);`);
+
     await operar('carrito', { presentacion: 'V0000101', cantidad: 2 });
     await operar('pedido', pedido());
     let [ultimo] = (await cuenta()).pedidos;
@@ -47,9 +53,9 @@ async function probar() {
     assert.deepEqual([ultimo.resumen.subtotal, ultimo.resumen.iva, ultimo.resumen.envio], [14.78, 2.22, 3.5]);
     assert.equal(ultimo.resumen.items[0].iva_porcentaje, 15);
     assert.equal(ultimo.pagos[0].monto, 20.5, 'el pago incluye el IVA');
-    const [guardado] = await leer(db, 'select ped_iva__::float as iva, ped_subtotal__::float as subtotal, ped_total__::float as total from public.pedido where ped_codigo__ = $1', [ultimo.codigo]);
+    const [guardado] = await leer(db, 'select ped_iva::float as iva, ped_subtotal::float as subtotal, ped_total::float as total from public.pedido where ped_codigo = $1', [ultimo.codigo]);
     assert.deepEqual(guardado, { iva: 2.22, subtotal: 14.78, total: 20.5 });
-    const [cobro] = await leer(db, 'select orc_monto__::float as monto from public.orden_cobro where ped_codigo__ = $1', [ultimo.codigo]);
+    const [cobro] = await leer(db, 'select orc_monto::float as monto from public.orden_cobro where ped_codigo = $1', [ultimo.codigo]);
     assert.equal(cobro.monto, 20.5);
 
     await operar('carrito', { presentacion: 'V0000101', cantidad: 5 });

@@ -6,7 +6,7 @@ async function probar() {
   try {
     const operar = async (accion, datos) => (await db.query('select public.tienda_operacion($1,$2::jsonb) as resultado', [accion, JSON.stringify(datos)])).rows[0].resultado;
     const cuenta = async () => (await db.query('select public.tienda_cuenta() as datos')).rows[0].datos;
-    const predeterminada = async () => (await cuenta()).direcciones.filter((d) => d.dir_predeterminada).map((d) => d.dir_codigo__);
+    const predeterminada = async () => (await cuenta()).direcciones.filter((d) => d.dir_predeterminada).map((d) => d.dir_codigo);
     let secuencia = 0;
     const pedido = (extra = {}) => ({ solicitud: `40000000-0000-0000-0000-${String(++secuencia).padStart(12, '0')}`,
       nombre: 'Uno Cliente', telefono: '0999999999', provincia: 'Loja', ciudad: 'Loja', direccion: 'Texto manipulado', referencia: '',
@@ -37,7 +37,7 @@ async function probar() {
     assert.equal(actual.tarjetas[0].predeterminada, true);
     assert.equal(actual.pedidos[0].resumen.direccion, 'Casa uno', 'resuelve dirección en servidor');
     assert.equal(actual.pedidos[0].pagos[0].estado, 'SIMULADO', 'no declara un cargo bancario');
-    assert.equal(actual.tarjetas[0].usr_codigo__, undefined);
+    assert.equal(actual.tarjetas[0].usr_codigo, undefined);
     const codigoTarjeta = actual.tarjetas[0].codigo;
     await operar('direccion', { codigo: 'D1', provincia: 'Loja', ciudad: 'Loja', direccion: 'Casa editada', referencia: '' });
     assert.equal((await cuenta()).pedidos[0].resumen.direccion, 'Casa uno', 'historial inmutable');
@@ -61,9 +61,9 @@ async function probar() {
     }
     await operar('carrito', { presentacion: 'V0000101', cantidad: 1 });
     await assert.rejects(operar('pedido', pedido({ direccion_codigo: 'D3', tarjeta_codigo: codigoTarjeta })), /no encontrada/);
-    await assert.rejects(db.query('select * from public.tarjeta_guardada'), /permission/);
+    await assert.rejects(db.query('select * from public.tarjeta_bancaria'), /permission/);
     await assert.rejects(db.query("select tienda_privado.predeterminar_direccion('U1','D1')"), /permission/);
-    await db.exec("reset role; update public.tarjeta_guardada set anio=2000; set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false)");
+    await db.exec("reset role; update public.tarjeta_bancaria set trj_anio=2000; set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false)");
     await operar('carrito', { presentacion: 'V0000101', cantidad: 1 });
     await assert.rejects(operar('pedido', pedido({ tarjeta_codigo: codigoTarjeta })), /vencida/);
     await operar('eliminar_tarjeta', { codigo: codigoTarjeta });

@@ -31,8 +31,8 @@ function MetodosPago() {
   const metodos = metodosDisponibles();
   if (!metodos.length) return <p role="alert">El pago con tarjeta no está disponible en este momento. Inténtalo más tarde.</p>;
   return metodos.map((metodo, indice) => (
-    <label key={metodo.met_codigo__} className="radio-option">
-      <input type="radio" name="payment" value={metodo.met_codigo__} defaultChecked={indice === 0} required />
+    <label key={metodo.met_codigo} className="radio-option">
+      <input type="radio" name="payment" value={metodo.met_codigo} defaultChecked={indice === 0} required />
       Tarjeta de crédito o débito
     </label>
   ));
@@ -99,7 +99,7 @@ function FormularioPago({ profile }) {
   const [tarjeta, setTarjeta] = useState(TARJETA_VACIA);
   const formulario = useFormulario((datos) => pedidoRemoto(datos, setEstadoPago));
   const cambiarTarjeta = (nombre, valor) => setTarjeta((actual) => ({ ...actual, [nombre]: valor }));
-  const tarjetaDisponible = metodosDisponibles().some((m) => m.met_codigo__ === TIENDA.metodoTarjeta);
+  const tarjetaDisponible = metodosDisponibles().some((m) => m.met_codigo === TIENDA.metodoTarjeta);
   return (
     <FormularioContexto.Provider value={formulario.contexto}>
       <Pasos actual={paso} />
