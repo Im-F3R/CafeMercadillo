@@ -41,37 +41,37 @@ Leyenda: **PK** clave primaria · **FK** clave foránea (→ tabla referenciada)
 
 | Tabla hija | Atributo | Tabla padre |
 |---|---|---|
-| USUARIO_ROL | `ROL_CODIGO__` | ROL |
-| USUARIO_ROL | `USR_CODIGO__` | USUARIO |
-| DIRECCION | `USR_CODIGO__` | USUARIO |
-| TARJETA_GUARDADA | `USR_CODIGO__` | USUARIO |
-| PRODUCTO | `CAT_CODIGO__` | CATEGORIA |
-| PRESENTACION | `PRD_CODIGO__` | PRODUCTO |
-| PRESENTACION | `UNM_CODIGO__` | UNIDAD_MEDIDA |
-| FAVORITO | `PRD_CODIGO__` | PRODUCTO |
-| FAVORITO | `USR_CODIGO__` | USUARIO |
-| RESENA | `PRD_CODIGO__` | PRODUCTO |
-| RESENA | `USR_CODIGO__` | USUARIO |
-| CARRITO | `USR_CODIGO__` | USUARIO |
-| DETALLE_CARRITO | `CAR_CODIGO__` | CARRITO |
-| DETALLE_CARRITO | `PRE_CODIGO__` | PRESENTACION |
-| PEDIDO | `CAR_CODIGO__` | CARRITO |
-| PEDIDO | `DES_CODIGO__` | DESCUENTO |
-| PEDIDO | `DIR_CODIGO__` | DIRECCION |
-| PEDIDO | `USR_CODIGO__` | USUARIO |
-| DETALLE_PEDIDO | `DES_CODIGO__` | DESCUENTO |
-| DETALLE_PEDIDO | `PED_CODIGO__` | PEDIDO |
-| DETALLE_PEDIDO | `PRE_CODIGO__` | PRESENTACION |
-| ORDEN_COBRO | `PED_CODIGO__` | PEDIDO |
-| PAGO | `MET_CODIGO__` | METODO_PAGO |
-| PAGO | `ORC_CODIGO__` | ORDEN_COBRO |
-| REPARTIDOR | `USR_CODIGO__` | USUARIO |
-| ENTREGA | `PED_CODIGO__` | PEDIDO |
-| ENTREGA | `REP_CODIGO__` | REPARTIDOR |
-| HISTORIAL_ENTREGA | `ENT_CODIGO__` | ENTREGA |
-| HISTORIAL_ENTREGA | `EST_CODIGO__` | ESTADO_ENTREGA |
-| HISTORIAL_ENTREGA | `USR_CODIGO__` | USUARIO |
-| EVIDENCIA_ENTREGA | `HIS_CODIGO__` | HISTORIAL_ENTREGA |
+| USUARIO_ROL | `ROL_CODIGO` | ROL |
+| USUARIO_ROL | `USR_CODIGO` | USUARIO |
+| DIRECCION | `USR_CODIGO` | USUARIO |
+| TARJETA_GUARDADA | `USR_CODIGO` | USUARIO |
+| PRODUCTO | `CAT_CODIGO` | CATEGORIA |
+| PRESENTACION | `PRD_CODIGO` | PRODUCTO |
+| PRESENTACION | `UNM_CODIGO` | UNIDAD_MEDIDA |
+| FAVORITO | `PRD_CODIGO` | PRODUCTO |
+| FAVORITO | `USR_CODIGO` | USUARIO |
+| RESENA | `PRD_CODIGO` | PRODUCTO |
+| RESENA | `USR_CODIGO` | USUARIO |
+| CARRITO | `USR_CODIGO` | USUARIO |
+| DETALLE_CARRITO | `CAR_CODIGO` | CARRITO |
+| DETALLE_CARRITO | `PRE_CODIGO` | PRESENTACION |
+| PEDIDO | `CAR_CODIGO` | CARRITO |
+| PEDIDO | `DES_CODIGO` | DESCUENTO |
+| PEDIDO | `DIR_CODIGO` | DIRECCION |
+| PEDIDO | `USR_CODIGO` | USUARIO |
+| DETALLE_PEDIDO | `DES_CODIGO` | DESCUENTO |
+| DETALLE_PEDIDO | `PED_CODIGO` | PEDIDO |
+| DETALLE_PEDIDO | `PRE_CODIGO` | PRESENTACION |
+| ORDEN_COBRO | `PED_CODIGO` | PEDIDO |
+| PAGO | `MET_CODIGO` | METODO_PAGO |
+| PAGO | `ORC_CODIGO` | ORDEN_COBRO |
+| REPARTIDOR | `USR_CODIGO` | USUARIO |
+| ENTREGA | `PED_CODIGO` | PEDIDO |
+| ENTREGA | `REP_CODIGO` | REPARTIDOR |
+| HISTORIAL_ENTREGA | `ENT_CODIGO` | ENTREGA |
+| HISTORIAL_ENTREGA | `EST_CODIGO` | ESTADO_ENTREGA |
+| HISTORIAL_ENTREGA | `USR_CODIGO` | USUARIO |
+| EVIDENCIA_ENTREGA | `HIS_CODIGO` | HISTORIAL_ENTREGA |
 | SOPORTE_INCIDENCIA | `USUARIO_ID` | USUARIO (USR_AUTH_ID) |
 | SOPORTE_MENSAJE | `INCIDENCIA_ID` | SOPORTE_INCIDENCIA |
 | SOPORTE_MENSAJE | `AUTOR_ID` | USUARIO (USR_AUTH_ID) |
@@ -84,13 +84,13 @@ _Contiene la información general de los usuarios registrados en la tienda (clie
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `USR_CODIGO__` | VARCHAR2(10) | PK | NN |  | Código del usuario, sirve como clave que garantiza su registro único |
-| 2 | `USR_NOMBRE__` | VARCHAR2(100) |  | Sí |  | Nombre del usuario |
-| 3 | `USR_CORREO__` | VARCHAR2(254) |  | NN |  | Correo electrónico del usuario |
-| 4 | `USR_TELEFONO__` | VARCHAR2(10) |  | Sí |  | Teléfono del usuario (10 dígitos) |
-| 5 | `USR_PASSWORD_HASH__` | VARCHAR2(255) |  | Sí |  | Contraseña cifrada del modelo anterior (el acceso actual lo gestiona Supabase Auth) |
-| 6 | `USR_FECHA_REGISTRO__` | DATE |  | NN |  | Fecha de registro del usuario |
-| 7 | `USR_ESTADO__` | VARCHAR2(1) |  | NN |  | Estado del usuario (A=activo, I=inactivo) |
+| 1 | `USR_CODIGO` | VARCHAR2(10) | PK | NN |  | Código del usuario, sirve como clave que garantiza su registro único |
+| 2 | `USR_NOMBRE` | VARCHAR2(100) |  | Sí |  | Nombre del usuario |
+| 3 | `USR_CORREO` | VARCHAR2(254) |  | NN |  | Correo electrónico del usuario |
+| 4 | `USR_TELEFONO` | VARCHAR2(10) |  | Sí |  | Teléfono del usuario (10 dígitos) |
+| 5 | `USR_PASSWORD_HASH` | VARCHAR2(255) |  | Sí |  | Contraseña cifrada del modelo anterior (el acceso actual lo gestiona Supabase Auth) |
+| 6 | `USR_FECHA_REGISTRO` | DATE |  | NN |  | Fecha de registro del usuario |
+| 7 | `USR_ESTADO` | VARCHAR2(1) |  | NN |  | Estado del usuario (A=activo, I=inactivo) |
 | 8 | `USR_AUTH_ID` | VARCHAR2(36) | UQ | Sí |  | Identificador de la cuenta en Supabase Auth vinculada al usuario |
 | 9 | `USR_APELLIDO` | VARCHAR2(100) |  | Sí |  | Apellido del usuario |
 
@@ -100,10 +100,10 @@ _Contiene la información general de los roles que puede tener un usuario (clien
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `ROL_CODIGO__` | NUMBER(3) | PK | NN |  | Código del rol, sirve como clave que garantiza su registro único |
-| 2 | `ROL_NOMBRE__` | VARCHAR2(30) |  | NN |  | Nombre del rol (CLIENTE, ADMIN, SOPORTE) |
-| 3 | `ROL_DESCRIPCION__` | VARCHAR2(250) |  | NN |  | Descripción del rol |
-| 4 | `ROL_ESTADO__` | VARCHAR2(1) |  | NN |  | Estado del rol (A=activo, I=inactivo) |
+| 1 | `ROL_CODIGO` | NUMBER(3) | PK | NN |  | Código del rol, sirve como clave que garantiza su registro único |
+| 2 | `ROL_NOMBRE` | VARCHAR2(30) |  | NN |  | Nombre del rol (CLIENTE, ADMIN, SOPORTE) |
+| 3 | `ROL_DESCRIPCION` | VARCHAR2(250) |  | NN |  | Descripción del rol |
+| 4 | `ROL_ESTADO` | VARCHAR2(1) |  | NN |  | Estado del rol (A=activo, I=inactivo) |
 
 ## USUARIO_ROL
 
@@ -111,9 +111,9 @@ _Contiene la información general de la asignación de roles a cada usuario_
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `ROL_CODIGO__` | NUMBER(3) | PK, FK → ROL | NN |  | Código del rol asignado; junto con el usuario forma la clave única de la asignación |
-| 2 | `USR_CODIGO__` | VARCHAR2(10) | PK, FK → USUARIO | NN |  | Código del usuario al que se asigna el rol |
-| 3 | `USRL_FECHA_ASIGNACION__` | DATE |  | NN |  | Fecha en la que se asignó el rol |
+| 1 | `ROL_CODIGO` | NUMBER(3) | PK, FK → ROL | NN |  | Código del rol asignado; junto con el usuario forma la clave única de la asignación |
+| 2 | `USR_CODIGO` | VARCHAR2(10) | PK, FK → USUARIO | NN |  | Código del usuario al que se asigna el rol |
+| 3 | `USRL_FECHA_ASIGNACION` | DATE |  | NN |  | Fecha en la que se asignó el rol |
 
 ## DIRECCION
 
@@ -121,14 +121,14 @@ _Contiene la información general de las direcciones de entrega de un usuario_
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `DIR_CODIGO__` | VARCHAR2(10) | PK | NN |  | Código de la dirección, sirve como clave que garantiza su registro único |
-| 2 | `USR_CODIGO__` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario dueño de la dirección |
-| 3 | `DIR_PROVINCIA__` | VARCHAR2(35) |  | NN |  | Provincia de la dirección |
-| 4 | `DIR_CIUDAD__` | VARCHAR2(35) |  | NN |  | Ciudad de la dirección |
-| 5 | `DIR_CALLE_PRINCIPAL__` | VARCHAR2(120) |  | NN |  | Calle principal de la dirección |
-| 6 | `DIR_CALLE_SECUNDARIA__` | VARCHAR2(120) |  | Sí |  | Calle secundaria de la dirección |
-| 7 | `DIR_NUMERO__` | VARCHAR2(20) |  | Sí |  | Número de casa o edificio |
-| 8 | `DIR_REFERENCIA__` | VARCHAR2(60) |  | Sí |  | Referencia para ubicar la dirección |
+| 1 | `DIR_CODIGO` | VARCHAR2(10) | PK | NN |  | Código de la dirección, sirve como clave que garantiza su registro único |
+| 2 | `USR_CODIGO` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario dueño de la dirección |
+| 3 | `DIR_PROVINCIA` | VARCHAR2(35) |  | NN |  | Provincia de la dirección |
+| 4 | `DIR_CIUDAD` | VARCHAR2(35) |  | NN |  | Ciudad de la dirección |
+| 5 | `DIR_CALLE_PRINCIPAL` | VARCHAR2(120) |  | NN |  | Calle principal de la dirección |
+| 6 | `DIR_CALLE_SECUNDARIA` | VARCHAR2(120) |  | Sí |  | Calle secundaria de la dirección |
+| 7 | `DIR_NUMERO` | VARCHAR2(20) |  | Sí |  | Número de casa o edificio |
+| 8 | `DIR_REFERENCIA` | VARCHAR2(60) |  | Sí |  | Referencia para ubicar la dirección |
 | 9 | `DIR_PREDETERMINADA` | NUMBER(1) |  | NN | 0 | Indica si es la dirección predeterminada del usuario |
 
 Restricciones: `check (DIR_PREDETERMINADA in (0,1))`
@@ -140,7 +140,7 @@ _Contiene la información general de las referencias de tarjetas guardadas por u
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
 | 1 | `CODIGO` | VARCHAR2(36) | PK | NN |  | Código de la tarjeta guardada, sirve como clave que garantiza su registro único |
-| 2 | `USR_CODIGO__` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario dueño de la tarjeta |
+| 2 | `USR_CODIGO` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario dueño de la tarjeta |
 | 3 | `MARCA` | VARCHAR2(20) |  | NN |  | Marca de la tarjeta (Visa, Mastercard, American Express, Diners Club, Discover) |
 | 4 | `ULTIMOS` | VARCHAR2(4) |  | NN |  | Últimos cuatro dígitos de la tarjeta |
 | 5 | `MES` | NUMBER(10) |  | NN |  | Mes de vencimiento de la tarjeta |
@@ -157,10 +157,10 @@ _Contiene la información general de las categorías del catálogo (café, dulce
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `CAT_CODIGO__` | VARCHAR2(3) | PK | NN |  | Código de la categoría, sirve como clave que garantiza su registro único |
-| 2 | `CAT_NOMBRE__` | VARCHAR2(100) |  | NN |  | Nombre de la categoría |
-| 3 | `CAT_DESCRIPCION__` | VARCHAR2(250) |  | NN |  | Descripción de la categoría |
-| 4 | `CAT_ESTADO__` | VARCHAR2(1) |  | NN |  | Estado de la categoría (A=activa, I=inactiva) |
+| 1 | `CAT_CODIGO` | VARCHAR2(3) | PK | NN |  | Código de la categoría, sirve como clave que garantiza su registro único |
+| 2 | `CAT_NOMBRE` | VARCHAR2(100) |  | NN |  | Nombre de la categoría |
+| 3 | `CAT_DESCRIPCION` | VARCHAR2(250) |  | NN |  | Descripción de la categoría |
+| 4 | `CAT_ESTADO` | VARCHAR2(1) |  | NN |  | Estado de la categoría (A=activa, I=inactiva) |
 
 ## PRODUCTO
 
@@ -168,13 +168,13 @@ _Contiene la información general de los productos que se venden en la tienda_
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `PRD_CODIGO__` | VARCHAR2(8) | PK | NN |  | Código del producto, sirve como clave que garantiza su registro único |
-| 2 | `CAT_CODIGO__` | VARCHAR2(3) | FK → CATEGORIA | NN |  | Código de la categoría a la que pertenece el producto |
-| 3 | `PRD_NOMBRE__` | VARCHAR2(100) |  | NN |  | Nombre del producto |
-| 4 | `PRD_DESCRIPCION__` | VARCHAR2(1000) |  | NN |  | Descripción del producto (origen, características, preparación y conservación) |
-| 5 | `PRD_IMAGEN_URL__` | VARCHAR2(500) |  | NN |  | Dirección de la imagen del producto |
-| 6 | `PRD_IVA_PORCENTAJE__` | NUMBER(5,2) |  | NN |  | Porcentaje de IVA del producto que se suma al pagar (15 %) |
-| 7 | `PRD_ESTADO__` | VARCHAR2(1) |  | NN |  | Estado del producto (A=a la venta, I=desactivado) |
+| 1 | `PRD_CODIGO` | VARCHAR2(8) | PK | NN |  | Código del producto, sirve como clave que garantiza su registro único |
+| 2 | `CAT_CODIGO` | VARCHAR2(3) | FK → CATEGORIA | NN |  | Código de la categoría a la que pertenece el producto |
+| 3 | `PRD_NOMBRE` | VARCHAR2(100) |  | NN |  | Nombre del producto |
+| 4 | `PRD_DESCRIPCION` | VARCHAR2(1000) |  | NN |  | Descripción del producto (origen, características, preparación y conservación) |
+| 5 | `PRD_IMAGEN_URL` | VARCHAR2(500) |  | NN |  | Dirección de la imagen del producto |
+| 6 | `PRD_IVA_PORCENTAJE` | NUMBER(5,2) |  | NN |  | Porcentaje de IVA del producto que se suma al pagar (15 %) |
+| 7 | `PRD_ESTADO` | VARCHAR2(1) |  | NN |  | Estado del producto (A=a la venta, I=desactivado) |
 
 ## UNIDAD_MEDIDA
 
@@ -182,9 +182,9 @@ _Contiene la información general de las unidades de medida de las presentacione
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `UNM_CODIGO__` | VARCHAR2(5) | PK | NN |  | Código de la unidad de medida, sirve como clave que garantiza su registro único |
-| 2 | `UNM_NOMBRE__` | VARCHAR2(40) |  | NN |  | Nombre de la unidad de medida |
-| 3 | `UNM_ABREVIATURA__` | VARCHAR2(10) |  | NN |  | Abreviatura de la unidad de medida |
+| 1 | `UNM_CODIGO` | VARCHAR2(5) | PK | NN |  | Código de la unidad de medida, sirve como clave que garantiza su registro único |
+| 2 | `UNM_NOMBRE` | VARCHAR2(40) |  | NN |  | Nombre de la unidad de medida |
+| 3 | `UNM_ABREVIATURA` | VARCHAR2(10) |  | NN |  | Abreviatura de la unidad de medida |
 | 4 | `UNM_TIPO` | VARCHAR2(15) |  | NN |  | Tipo de unidad de medida (PESO, UNIDAD) |
 
 ## PRESENTACION
@@ -193,16 +193,16 @@ _Contiene la información general de las presentaciones de un producto con su pe
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `PRD_CODIGO__` | VARCHAR2(8) | FK → PRODUCTO | NN |  | Código del producto al que pertenece la presentación |
-| 2 | `PRE_CODIGO__` | VARCHAR2(8) | PK | NN |  | Código de la presentación, sirve como clave que garantiza su registro único |
-| 3 | `UNM_CODIGO__` | VARCHAR2(5) | FK → UNIDAD_MEDIDA | NN |  | Código de la unidad de medida de la presentación |
-| 4 | `PRE_NOMBRE__` | VARCHAR2(60) |  | Sí |  | Nombre de la presentación (por ejemplo, Bolsa) |
-| 5 | `PRE_CANTIDAD__` | NUMBER(10,3) |  | Sí |  | Cantidad de la presentación en la unidad de medida (por ejemplo, 250 gramos) |
-| 6 | `PRE_MOLIENDA__` | VARCHAR2(20) |  | Sí |  | Tipo de molienda (MOLIDO_MEDIA, MOLIDO_FINA, MOLIDO_GRUESA, EN_GRANO, NO_APLICA) |
-| 7 | `PRE_PRECIO__` | NUMBER(10,2) |  | Sí |  | Precio de la presentación sin IVA |
-| 8 | `PRE_STOCK__` | NUMBER(7) |  | Sí |  | Unidades disponibles de la presentación |
-| 9 | `PRE_ESTADO__` | VARCHAR2(1) |  | NN |  | Estado de la presentación (A=a la venta, I=desactivada) |
-| 10 | `PRE_IMAGEN_URL__` | VARCHAR2(500) |  | Sí |  | Dirección de la fotografía propia de la presentación (opcional) |
+| 1 | `PRD_CODIGO` | VARCHAR2(8) | FK → PRODUCTO | NN |  | Código del producto al que pertenece la presentación |
+| 2 | `PRE_CODIGO` | VARCHAR2(8) | PK | NN |  | Código de la presentación, sirve como clave que garantiza su registro único |
+| 3 | `UNM_CODIGO` | VARCHAR2(5) | FK → UNIDAD_MEDIDA | NN |  | Código de la unidad de medida de la presentación |
+| 4 | `PRE_NOMBRE` | VARCHAR2(60) |  | Sí |  | Nombre de la presentación (por ejemplo, Bolsa) |
+| 5 | `PRE_CANTIDAD` | NUMBER(10,3) |  | Sí |  | Cantidad de la presentación en la unidad de medida (por ejemplo, 250 gramos) |
+| 6 | `PRE_MOLIENDA` | VARCHAR2(20) |  | Sí |  | Tipo de molienda (MOLIDO_MEDIA, MOLIDO_FINA, MOLIDO_GRUESA, EN_GRANO, NO_APLICA) |
+| 7 | `PRE_PRECIO` | NUMBER(10,2) |  | Sí |  | Precio de la presentación sin IVA |
+| 8 | `PRE_STOCK` | NUMBER(7) |  | Sí |  | Unidades disponibles de la presentación |
+| 9 | `PRE_ESTADO` | VARCHAR2(1) |  | NN |  | Estado de la presentación (A=a la venta, I=desactivada) |
+| 10 | `PRE_IMAGEN_URL` | VARCHAR2(500) |  | Sí |  | Dirección de la fotografía propia de la presentación (opcional) |
 
 ## FAVORITO
 
@@ -210,9 +210,9 @@ _Contiene la información general de los productos que un usuario guardó como f
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `USR_CODIGO__` | VARCHAR2(10) | PK, FK → USUARIO | NN |  | Código del usuario; junto con el producto forma la clave única del favorito |
-| 2 | `PRD_CODIGO__` | VARCHAR2(8) | PK, FK → PRODUCTO | NN |  | Código del producto guardado como favorito |
-| 3 | `FAV_FECHA__` | DATE |  | NN |  | Fecha en la que se guardó el favorito |
+| 1 | `USR_CODIGO` | VARCHAR2(10) | PK, FK → USUARIO | NN |  | Código del usuario; junto con el producto forma la clave única del favorito |
+| 2 | `PRD_CODIGO` | VARCHAR2(8) | PK, FK → PRODUCTO | NN |  | Código del producto guardado como favorito |
+| 3 | `FAV_FECHA` | DATE |  | NN |  | Fecha en la que se guardó el favorito |
 
 ## RESENA
 
@@ -220,12 +220,12 @@ _Contiene la información general de las opiniones y calificaciones que los usua
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `RES_CODIGO__` | NUMBER(10) | PK | NN |  | Código de la reseña, sirve como clave que garantiza su registro único |
-| 2 | `USR_CODIGO__` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario que escribe la reseña |
-| 3 | `PRD_CODIGO__` | VARCHAR2(8) | FK → PRODUCTO | NN |  | Código del producto reseñado |
-| 4 | `RES_CALIFICACION__` | NUMBER |  | NN |  | Calificación del producto (1 a 5) |
-| 5 | `RES_COMENTARIO__` | VARCHAR2(500) |  | NN |  | Comentario de la reseña |
-| 6 | `RES_FECHA__` | DATE |  | NN |  | Fecha de la reseña |
+| 1 | `RES_CODIGO` | NUMBER(10) | PK | NN |  | Código de la reseña, sirve como clave que garantiza su registro único |
+| 2 | `USR_CODIGO` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario que escribe la reseña |
+| 3 | `PRD_CODIGO` | VARCHAR2(8) | FK → PRODUCTO | NN |  | Código del producto reseñado |
+| 4 | `RES_CALIFICACION` | NUMBER |  | NN |  | Calificación del producto (1 a 5) |
+| 5 | `RES_COMENTARIO` | VARCHAR2(500) |  | NN |  | Comentario de la reseña |
+| 6 | `RES_FECHA` | DATE |  | NN |  | Fecha de la reseña |
 
 ## CARRITO
 
@@ -233,11 +233,11 @@ _Contiene la información general del carrito de compras de un usuario_
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `CAR_CODIGO__` | VARCHAR2(20) | PK | NN |  | Código del carrito, sirve como clave que garantiza su registro único |
-| 2 | `USR_CODIGO__` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario dueño del carrito |
-| 3 | `CAR_FECHA_CREACION__` | DATE |  | NN |  | Fecha de creación del carrito |
-| 4 | `CAR_FECHA_ACTUALIZACION__` | DATE |  | NN |  | Fecha de la última actualización del carrito |
-| 5 | `CAR_ESTADO__` | VARCHAR2(15) |  | NN |  | Estado del carrito |
+| 1 | `CAR_CODIGO` | VARCHAR2(20) | PK | NN |  | Código del carrito, sirve como clave que garantiza su registro único |
+| 2 | `USR_CODIGO` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario dueño del carrito |
+| 3 | `CAR_FECHA_CREACION` | DATE |  | NN |  | Fecha de creación del carrito |
+| 4 | `CAR_FECHA_ACTUALIZACION` | DATE |  | NN |  | Fecha de la última actualización del carrito |
+| 5 | `CAR_ESTADO` | VARCHAR2(15) |  | NN |  | Estado del carrito |
 
 ## DETALLE_CARRITO
 
@@ -245,10 +245,10 @@ _Contiene la información general de las presentaciones y cantidades agregadas a
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `PRE_CODIGO__` | VARCHAR2(8) | PK, FK → PRESENTACION | NN |  | Código de la presentación agregada; junto con el carrito forma la clave única del detalle |
-| 2 | `CAR_CODIGO__` | VARCHAR2(20) | PK, FK → CARRITO | NN |  | Código del carrito al que pertenece el detalle |
-| 3 | `DCA_CANTIDAD__` | NUMBER(6) |  | NN |  | Cantidad de la presentación en el carrito |
-| 4 | `DCA_FECHA_AGREGADO__` | DATE |  | NN |  | Fecha en la que se agregó la presentación al carrito |
+| 1 | `PRE_CODIGO` | VARCHAR2(8) | PK, FK → PRESENTACION | NN |  | Código de la presentación agregada; junto con el carrito forma la clave única del detalle |
+| 2 | `CAR_CODIGO` | VARCHAR2(20) | PK, FK → CARRITO | NN |  | Código del carrito al que pertenece el detalle |
+| 3 | `DCA_CANTIDAD` | NUMBER(6) |  | NN |  | Cantidad de la presentación en el carrito |
+| 4 | `DCA_FECHA_AGREGADO` | DATE |  | NN |  | Fecha en la que se agregó la presentación al carrito |
 
 ## DESCUENTO
 
@@ -256,14 +256,14 @@ _Contiene la información general de los descuentos y cupones de la tienda_
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `DES_CODIGO__` | NUMBER(10) | PK | NN |  | Código del descuento, sirve como clave que garantiza su registro único |
-| 2 | `DES_NOMBRE__` | VARCHAR2(100) |  | NN |  | Nombre del descuento |
-| 3 | `DES_CUPON__` | VARCHAR2(30) |  | NN |  | Código del cupón que aplica el descuento |
-| 4 | `DES_TIPO__` | VARCHAR2(15) |  | NN |  | Tipo de descuento (porcentaje o valor fijo) |
-| 5 | `DES_VALOR__` | NUMBER(10,2) |  | NN |  | Valor del descuento |
-| 6 | `DES_FECHA_INICIO__` | DATE |  | NN |  | Fecha de inicio del descuento |
-| 7 | `DES_FECHA_FIN__` | DATE |  | NN |  | Fecha de finalización del descuento |
-| 8 | `DES_ESTADO__` | VARCHAR2(1) |  | NN |  | Estado del descuento (A=activo, I=inactivo) |
+| 1 | `DES_CODIGO` | NUMBER(10) | PK | NN |  | Código del descuento, sirve como clave que garantiza su registro único |
+| 2 | `DES_NOMBRE` | VARCHAR2(100) |  | NN |  | Nombre del descuento |
+| 3 | `DES_CUPON` | VARCHAR2(30) |  | NN |  | Código del cupón que aplica el descuento |
+| 4 | `DES_TIPO` | VARCHAR2(15) |  | NN |  | Tipo de descuento (porcentaje o valor fijo) |
+| 5 | `DES_VALOR` | NUMBER(10,2) |  | NN |  | Valor del descuento |
+| 6 | `DES_FECHA_INICIO` | DATE |  | NN |  | Fecha de inicio del descuento |
+| 7 | `DES_FECHA_FIN` | DATE |  | NN |  | Fecha de finalización del descuento |
+| 8 | `DES_ESTADO` | VARCHAR2(1) |  | NN |  | Estado del descuento (A=activo, I=inactivo) |
 
 ## PEDIDO
 
@@ -271,19 +271,19 @@ _Contiene la información general de los pedidos realizados por un usuario_
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `PED_CODIGO__` | VARCHAR2(20) | PK | NN |  | Código del pedido, sirve como clave que garantiza su registro único |
-| 2 | `USR_CODIGO__` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario que realiza el pedido |
-| 3 | `CAR_CODIGO__` | VARCHAR2(20) | FK → CARRITO | Sí |  | Código del carrito del que se generó el pedido |
-| 4 | `DES_CODIGO__` | NUMBER(10) | FK → DESCUENTO | Sí |  | Código del descuento aplicado al pedido |
-| 5 | `DIR_CODIGO__` | VARCHAR2(10) | FK → DIRECCION | NN |  | Código de la dirección de entrega del pedido |
-| 6 | `PED_FECHA__` | DATE |  | NN |  | Fecha del pedido |
-| 7 | `PED_ESTADO__` | VARCHAR2(20) |  | NN |  | Estado del pedido (Recibido, Preparando, Enviado, Entregado) |
-| 8 | `PED_SUBTOTAL__` | NUMBER(12,2) |  | NN |  | Subtotal del pedido sin IVA |
-| 9 | `PED_COSTO_ENVIO__` | NUMBER(10,2) |  | NN |  | Costo de envío del pedido |
-| 10 | `PED_TOTAL__` | NUMBER(12,2) |  | NN |  | Total a pagar del pedido (subtotal + IVA + envío) |
+| 1 | `PED_CODIGO` | VARCHAR2(20) | PK | NN |  | Código del pedido, sirve como clave que garantiza su registro único |
+| 2 | `USR_CODIGO` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario que realiza el pedido |
+| 3 | `CAR_CODIGO` | VARCHAR2(20) | FK → CARRITO | Sí |  | Código del carrito del que se generó el pedido |
+| 4 | `DES_CODIGO` | NUMBER(10) | FK → DESCUENTO | Sí |  | Código del descuento aplicado al pedido |
+| 5 | `DIR_CODIGO` | VARCHAR2(10) | FK → DIRECCION | NN |  | Código de la dirección de entrega del pedido |
+| 6 | `PED_FECHA` | DATE |  | NN |  | Fecha del pedido |
+| 7 | `PED_ESTADO` | VARCHAR2(20) |  | NN |  | Estado del pedido (Recibido, Preparando, Enviado, Entregado) |
+| 8 | `PED_SUBTOTAL` | NUMBER(12,2) |  | NN |  | Subtotal del pedido sin IVA |
+| 9 | `PED_COSTO_ENVIO` | NUMBER(10,2) |  | NN |  | Costo de envío del pedido |
+| 10 | `PED_TOTAL` | NUMBER(12,2) |  | NN |  | Total a pagar del pedido (subtotal + IVA + envío) |
 | 11 | `PED_RESUMEN` | CLOB |  | Sí |  | Resumen del pedido (productos, nombres y precios al momento de la compra) |
 | 12 | `PED_SOLICITUD` | VARCHAR2(36) | UQ | Sí |  | Identificador de la solicitud que evita registrar el mismo pedido dos veces |
-| 13 | `PED_IVA__` | NUMBER(12,2) |  | NN | 0 | Valor del IVA del pedido (15 % sobre el precio de los productos) |
+| 13 | `PED_IVA` | NUMBER(12,2) |  | NN | 0 | Valor del IVA del pedido (15 % sobre el precio de los productos) |
 
 ## DETALLE_PEDIDO
 
@@ -291,12 +291,12 @@ _Contiene la información general de las presentaciones, cantidades y precios de
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `PRE_CODIGO__` | VARCHAR2(8) | PK, FK → PRESENTACION | NN |  | Código de la presentación comprada; junto con el pedido forma la clave única del detalle |
-| 2 | `PED_CODIGO__` | VARCHAR2(20) | PK, FK → PEDIDO | NN |  | Código del pedido al que pertenece el detalle |
-| 3 | `DES_CODIGO__` | NUMBER(10) | FK → DESCUENTO | Sí |  | Código del descuento aplicado a la línea del pedido |
-| 4 | `DPE_DESCRIPCION__` | VARCHAR2(160) |  | NN |  | Descripción del producto comprado |
-| 5 | `DPE_CANTIDAD__` | NUMBER(5) |  | NN |  | Cantidad comprada |
-| 6 | `DPE_PRECIO_UNITARIO__` | NUMBER(10,2) |  | NN |  | Precio unitario al momento de la compra |
+| 1 | `PRE_CODIGO` | VARCHAR2(8) | PK, FK → PRESENTACION | NN |  | Código de la presentación comprada; junto con el pedido forma la clave única del detalle |
+| 2 | `PED_CODIGO` | VARCHAR2(20) | PK, FK → PEDIDO | NN |  | Código del pedido al que pertenece el detalle |
+| 3 | `DES_CODIGO` | NUMBER(10) | FK → DESCUENTO | Sí |  | Código del descuento aplicado a la línea del pedido |
+| 4 | `DPE_DESCRIPCION` | VARCHAR2(160) |  | NN |  | Descripción del producto comprado |
+| 5 | `DPE_CANTIDAD` | NUMBER(5) |  | NN |  | Cantidad comprada |
+| 6 | `DPE_PRECIO_UNITARIO` | NUMBER(10,2) |  | NN |  | Precio unitario al momento de la compra |
 
 ## METODO_PAGO
 
@@ -304,10 +304,10 @@ _Contiene la información general de los métodos de pago disponibles en la tien
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `MET_CODIGO__` | VARCHAR2(10) | PK | NN |  | Código del método de pago, sirve como clave que garantiza su registro único |
-| 2 | `MET_NOMBRE__` | VARCHAR2(50) |  | NN |  | Nombre del método de pago |
-| 3 | `MET_DESCRIPCION__` | VARCHAR2(250) |  | NN |  | Descripción del método de pago |
-| 4 | `MET_ESTADO__` | VARCHAR2(1) |  | NN |  | Estado del método de pago (A=activo, I=inactivo) |
+| 1 | `MET_CODIGO` | VARCHAR2(10) | PK | NN |  | Código del método de pago, sirve como clave que garantiza su registro único |
+| 2 | `MET_NOMBRE` | VARCHAR2(50) |  | NN |  | Nombre del método de pago |
+| 3 | `MET_DESCRIPCION` | VARCHAR2(250) |  | NN |  | Descripción del método de pago |
+| 4 | `MET_ESTADO` | VARCHAR2(1) |  | NN |  | Estado del método de pago (A=activo, I=inactivo) |
 
 ## ORDEN_COBRO
 
@@ -315,12 +315,12 @@ _Contiene la información general de las órdenes de cobro emitidas para un pedi
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `ORC_CODIGO__` | VARCHAR2(20) | PK | NN |  | Código de la orden de cobro, sirve como clave que garantiza su registro único |
-| 2 | `PED_CODIGO__` | VARCHAR2(20) | FK → PEDIDO | NN |  | Código del pedido al que corresponde la orden de cobro |
-| 3 | `ORC_FECHA_EMISION__` | DATE |  | NN |  | Fecha de emisión de la orden de cobro |
-| 4 | `ORC_FECHA_VENCIMIENTO__` | DATE |  | NN |  | Fecha de vencimiento de la orden de cobro |
-| 5 | `ORC_MONTO__` | NUMBER(10,2) |  | NN |  | Monto a cobrar |
-| 6 | `ORC_ESTADO__` | VARCHAR2(15) |  | NN |  | Estado de la orden de cobro |
+| 1 | `ORC_CODIGO` | VARCHAR2(20) | PK | NN |  | Código de la orden de cobro, sirve como clave que garantiza su registro único |
+| 2 | `PED_CODIGO` | VARCHAR2(20) | FK → PEDIDO | NN |  | Código del pedido al que corresponde la orden de cobro |
+| 3 | `ORC_FECHA_EMISION` | DATE |  | NN |  | Fecha de emisión de la orden de cobro |
+| 4 | `ORC_FECHA_VENCIMIENTO` | DATE |  | NN |  | Fecha de vencimiento de la orden de cobro |
+| 5 | `ORC_MONTO` | NUMBER(10,2) |  | NN |  | Monto a cobrar |
+| 6 | `ORC_ESTADO` | VARCHAR2(15) |  | NN |  | Estado de la orden de cobro |
 
 ## PAGO
 
@@ -328,15 +328,15 @@ _Contiene la información general de los pagos registrados para una orden de cob
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `PAG_CODIGO__` | VARCHAR2(20) | PK | NN |  | Código del pago, sirve como clave que garantiza su registro único |
-| 2 | `ORC_CODIGO__` | VARCHAR2(20) | FK → ORDEN_COBRO | NN |  | Código de la orden de cobro que se paga |
-| 3 | `MET_CODIGO__` | VARCHAR2(10) | FK → METODO_PAGO | NN |  | Código del método de pago utilizado |
-| 4 | `PAG_FECHA__` | DATE |  | NN |  | Fecha del pago |
-| 5 | `PAG_MONTO__` | NUMBER(10,2) |  | NN |  | Monto pagado |
-| 6 | `PAG_REFERENCIA__` | VARCHAR2(100) |  | Sí |  | Referencia del pago |
-| 7 | `PAG_ESTADO__` | VARCHAR2(15) |  | NN |  | Estado del pago (PENDIENTE, SIMULADO) |
-| 8 | `PAG_FECHA_CONFIRMACION__` | DATE |  | Sí |  | Fecha de confirmación del pago |
-| 9 | `PAG_CODIGO_ERROR__` | VARCHAR2(30) |  | Sí |  | Código de error cuando el pago es rechazado |
+| 1 | `PAG_CODIGO` | VARCHAR2(20) | PK | NN |  | Código del pago, sirve como clave que garantiza su registro único |
+| 2 | `ORC_CODIGO` | VARCHAR2(20) | FK → ORDEN_COBRO | NN |  | Código de la orden de cobro que se paga |
+| 3 | `MET_CODIGO` | VARCHAR2(10) | FK → METODO_PAGO | NN |  | Código del método de pago utilizado |
+| 4 | `PAG_FECHA` | DATE |  | NN |  | Fecha del pago |
+| 5 | `PAG_MONTO` | NUMBER(10,2) |  | NN |  | Monto pagado |
+| 6 | `PAG_REFERENCIA` | VARCHAR2(100) |  | Sí |  | Referencia del pago |
+| 7 | `PAG_ESTADO` | VARCHAR2(15) |  | NN |  | Estado del pago (PENDIENTE, SIMULADO) |
+| 8 | `PAG_FECHA_CONFIRMACION` | DATE |  | Sí |  | Fecha de confirmación del pago |
+| 9 | `PAG_CODIGO_ERROR` | VARCHAR2(30) |  | Sí |  | Código de error cuando el pago es rechazado |
 
 ## REPARTIDOR
 
@@ -344,10 +344,10 @@ _Contiene la información general de los repartidores encargados de las entregas
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `REP_CODIGO__` | VARCHAR2(10) | PK | NN |  | Código del repartidor, sirve como clave que garantiza su registro único |
-| 2 | `USR_CODIGO__` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario vinculado al repartidor |
-| 3 | `REP_TIPO_VEHICULO__` | VARCHAR2(30) |  | NN |  | Tipo de vehículo del repartidor |
-| 4 | `REP_PLACA__` | VARCHAR2(15) |  | NN |  | Placa del vehículo del repartidor |
+| 1 | `REP_CODIGO` | VARCHAR2(10) | PK | NN |  | Código del repartidor, sirve como clave que garantiza su registro único |
+| 2 | `USR_CODIGO` | VARCHAR2(10) | FK → USUARIO | NN |  | Código del usuario vinculado al repartidor |
+| 3 | `REP_TIPO_VEHICULO` | VARCHAR2(30) |  | NN |  | Tipo de vehículo del repartidor |
+| 4 | `REP_PLACA` | VARCHAR2(15) |  | NN |  | Placa del vehículo del repartidor |
 
 ## ENTREGA
 
@@ -355,13 +355,13 @@ _Contiene la información general de la entrega de un pedido_
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `ENT_CODIGO__` | VARCHAR2(20) | PK | NN |  | Código de la entrega, sirve como clave que garantiza su registro único |
-| 2 | `PED_CODIGO__` | VARCHAR2(20) | FK → PEDIDO, UQ | NN |  | Código del pedido que se entrega (un pedido tiene una sola entrega) |
-| 3 | `REP_CODIGO__` | VARCHAR2(10) | FK → REPARTIDOR | NN |  | Código del repartidor asignado a la entrega |
-| 4 | `ENT_RECEPTOR__` | VARCHAR2(100) |  | NN |  | Nombre de la persona que recibe el pedido |
-| 5 | `ENT_TELEFONO__` | VARCHAR2(10) |  | NN |  | Teléfono de la persona que recibe el pedido |
-| 6 | `ENT_FECHA_ENTREGA__` | DATE |  | Sí |  | Fecha en la que se realizó la entrega |
-| 7 | `ENT_OBSERVACION__` | VARCHAR2(500) |  | Sí |  | Observación de la entrega |
+| 1 | `ENT_CODIGO` | VARCHAR2(20) | PK | NN |  | Código de la entrega, sirve como clave que garantiza su registro único |
+| 2 | `PED_CODIGO` | VARCHAR2(20) | FK → PEDIDO, UQ | NN |  | Código del pedido que se entrega (un pedido tiene una sola entrega) |
+| 3 | `REP_CODIGO` | VARCHAR2(10) | FK → REPARTIDOR | NN |  | Código del repartidor asignado a la entrega |
+| 4 | `ENT_RECEPTOR` | VARCHAR2(100) |  | NN |  | Nombre de la persona que recibe el pedido |
+| 5 | `ENT_TELEFONO` | VARCHAR2(10) |  | NN |  | Teléfono de la persona que recibe el pedido |
+| 6 | `ENT_FECHA_ENTREGA` | DATE |  | Sí |  | Fecha en la que se realizó la entrega |
+| 7 | `ENT_OBSERVACION` | VARCHAR2(500) |  | Sí |  | Observación de la entrega |
 
 ## ESTADO_ENTREGA
 
@@ -369,8 +369,8 @@ _Contiene la información general de los estados por los que pasa una entrega_
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `EST_CODIGO__` | NUMBER(10) | PK | NN |  | Código del estado de entrega, sirve como clave que garantiza su registro único |
-| 2 | `EST_DESCRIPCION__` | VARCHAR2(30) |  | NN |  | Descripción del estado de entrega |
+| 1 | `EST_CODIGO` | NUMBER(10) | PK | NN |  | Código del estado de entrega, sirve como clave que garantiza su registro único |
+| 2 | `EST_DESCRIPCION` | VARCHAR2(30) |  | NN |  | Descripción del estado de entrega |
 
 ## HISTORIAL_ENTREGA
 
@@ -378,12 +378,12 @@ _Contiene la información general del historial de cambios de estado de una entr
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `HIS_CODIGO__` | NUMBER(10) | PK | NN |  | Código del registro del historial, sirve como clave que garantiza su registro único |
-| 2 | `USR_CODIGO__` | VARCHAR2(10) | FK → USUARIO | Sí |  | Código del usuario que registra el cambio de estado |
-| 3 | `ENT_CODIGO__` | VARCHAR2(20) | FK → ENTREGA | NN |  | Código de la entrega |
-| 4 | `EST_CODIGO__` | NUMBER(10) | FK → ESTADO_ENTREGA | NN |  | Código del estado registrado |
-| 5 | `HIS_FECHA__` | DATE |  | NN |  | Fecha del cambio de estado |
-| 6 | `HIS_OBSERVACION__` | VARCHAR2(500) |  | NN |  | Observación del cambio de estado |
+| 1 | `HIS_CODIGO` | NUMBER(10) | PK | NN |  | Código del registro del historial, sirve como clave que garantiza su registro único |
+| 2 | `USR_CODIGO` | VARCHAR2(10) | FK → USUARIO | Sí |  | Código del usuario que registra el cambio de estado |
+| 3 | `ENT_CODIGO` | VARCHAR2(20) | FK → ENTREGA | NN |  | Código de la entrega |
+| 4 | `EST_CODIGO` | NUMBER(10) | FK → ESTADO_ENTREGA | NN |  | Código del estado registrado |
+| 5 | `HIS_FECHA` | DATE |  | NN |  | Fecha del cambio de estado |
+| 6 | `HIS_OBSERVACION` | VARCHAR2(500) |  | NN |  | Observación del cambio de estado |
 
 ## EVIDENCIA_ENTREGA
 
@@ -391,11 +391,11 @@ _Contiene la información general de las evidencias (fotografías y descripcione
 
 | # | Atributo | Tipo | Claves | Nulo | Por defecto | Descripción |
 |---|---|---|---|---|---|---|
-| 1 | `EVI_CODIGO__` | NUMBER(10) | PK | NN |  | Código de la evidencia, sirve como clave que garantiza su registro único |
-| 2 | `HIS_CODIGO__` | NUMBER(10) | FK → HISTORIAL_ENTREGA | NN |  | Código del registro del historial al que pertenece la evidencia |
-| 3 | `EVI_IMAGEN_URL__` | VARCHAR2(500) |  | Sí |  | Dirección de la imagen de la evidencia |
-| 4 | `EVI_FECHA__` | DATE |  | Sí |  | Fecha de la evidencia |
-| 5 | `EVI_DESCRIPCION__` | VARCHAR2(500) |  | Sí |  | Descripción de la evidencia |
+| 1 | `EVI_CODIGO` | NUMBER(10) | PK | NN |  | Código de la evidencia, sirve como clave que garantiza su registro único |
+| 2 | `HIS_CODIGO` | NUMBER(10) | FK → HISTORIAL_ENTREGA | NN |  | Código del registro del historial al que pertenece la evidencia |
+| 3 | `EVI_IMAGEN_URL` | VARCHAR2(500) |  | Sí |  | Dirección de la imagen de la evidencia |
+| 4 | `EVI_FECHA` | DATE |  | Sí |  | Fecha de la evidencia |
+| 5 | `EVI_DESCRIPCION` | VARCHAR2(500) |  | Sí |  | Descripción de la evidencia |
 
 ## SOPORTE_INCIDENCIA
 
