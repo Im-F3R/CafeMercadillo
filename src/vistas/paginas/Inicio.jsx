@@ -35,7 +35,7 @@ function Portada() {
         <p className="hero-note">Porque cada proceso lo realizamos con la misma pasión</p>
       </div>
       <div className="hero-media">
-        <img src={imgs.cup} alt="Una taza de café recién preparado junto a granos de café" />
+        <img src={imgs.cup} alt="Una taza de café recién preparado junto a granos de café" fetchpriority="high" />
         <div className="seal"><strong>100%</strong> origen lojano</div>
       </div>
     </section>

@@ -8,7 +8,8 @@
     "test": "node tests/base-datos.cjs && node tests/soporte-base-datos.cjs && node tests/cuenta-base-datos.cjs && node tests/iva-base-datos.cjs && node tests/servidor-api.cjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/soporte-correo.mjs && node tests/interfaz.cjs",
     "test:paginas": "node tests/paginas.cjs",
     "servidor": "node servidor/server.js",
-    "db:probar": "node servidor/Modelo/probarConexion.js"
+    "db:probar": "node servidor/Modelo/probarConexion.js",
+    "test:iva": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-reporter=spec tests/iva-unitarias.test.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.14",
