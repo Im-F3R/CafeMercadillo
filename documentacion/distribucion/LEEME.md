@@ -1,6 +1,6 @@
 # Distribución de la base de datos: scripts
 
-Scripts de PostgreSQL para dos proyectos de Supabase. El diseño completo está en el documento "Distribución de la base de datos de Café Mercadillo".
+Scripts de PostgreSQL para dos proyectos de Supabase (Bases 1 y 2) y un PostgreSQL local (Base 3, el DW). El diseño completo está en el documento "Distribución de la base de datos de Café Mercadillo".
 
 | Orden | Script | Dónde se ejecuta | Qué crea |
 |---|---|---|---|
