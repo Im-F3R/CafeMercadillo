@@ -559,12 +559,15 @@ export async function probar() {
   simulado.roles = ['BODEGA', 'CLIENTE'];
   await cargarCuentaRemota();
   await mostrar('cuenta');
-  assert.match(documento.querySelector('main').textContent, /Añadir producto/);
-  assert.doesNotMatch(documento.querySelector('main').textContent, /Borrar|Eliminar|Desactivar|Mi perfil/);
+  assert.match(documento.querySelector('main').textContent, /Control de stock/);
+  assert.doesNotMatch(documento.querySelector('main').textContent, /Añadir producto|Borrar|Eliminar|Desactivar|Mi perfil/);
   escribir('#registro-personal','P1');
+  assert.match(documento.querySelector('main').textContent, /Stock actual 8/);
+  assert.deepEqual([...documento.querySelectorAll('main input:not([type=hidden]),main textarea')].map(x => x.name), ['stock']);
   escribir('[name=stock]','12');
   await enviar('main form');
   const guardado = simulado.llamadas.find(l => l.nombre === 'bodega_guardar_producto');
+  assert.deepEqual(Object.keys(guardado.parametros.p_datos).sort(), ['codigo','stock','variante','version_variante']);
   assert.equal(guardado.parametros.p_datos.stock,'12');
   assert.equal(guardado.parametros.p_datos.version_variante,'7');
   desmontar();
