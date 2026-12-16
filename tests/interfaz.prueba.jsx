@@ -76,6 +76,15 @@ function crearCliente(simulado) {
     from: (nombre) => ({ select: () => consulta(nombre) }),
     rpc: async (nombre, parametros) => {
       simulado.llamadas.push({ nombre, parametros });
+      if (nombre === 'bodega_catalogo') return { data: { categorias: { CAF: 'Café' }, productos: [
+        { codigo: 'P1', nombre: 'Café', categoria: 'CAF', version: '3', variantes: [{ codigo: 'V1', nombre: '250 g', stock: 8, precio: 5, version: '7' }] },
+      ] } };
+      if (nombre === 'bodega_guardar_producto') return { data: 'P1' };
+      if (nombre === 'repartidor_panel') return { data: { estados: ['En camino','Entregado'], entregas: simulado.entregas || [] } };
+      if (nombre === 'repartidor_cambiar_estado') {
+        simulado.entregas[0].estado = parametros.p_datos.estado;
+        return { data: { cambio: true } };
+      }
       if (nombre === 'tienda_correo_registrado') return simulado.errorCorreo ? { error: { code: 'PGRST202' } } : { data: parametros.p_correo === CORREO_REGISTRADO };
       if (nombre === 'tienda_opiniones') return { data: [{ calificacion: 4, comentario: '<script>alert(1)</script>', fecha: '2026-11-02' }] };
       if (nombre === 'tienda_operacion') return operar(simulado, parametros);
@@ -546,6 +555,29 @@ export async function probar() {
   await probarSoporteTecnico(simulado);
   await probarInventario(cliente, simulado);
   await probarRegistro(cliente, simulado);
+  desmontar();
+  simulado.roles = ['BODEGA', 'CLIENTE'];
+  await cargarCuentaRemota();
+  await mostrar('cuenta');
+  assert.match(documento.querySelector('main').textContent, /Añadir producto/);
+  assert.doesNotMatch(documento.querySelector('main').textContent, /Borrar|Eliminar|Desactivar|Mi perfil/);
+  escribir('#registro-personal','P1');
+  escribir('[name=stock]','12');
+  await enviar('main form');
+  const guardado = simulado.llamadas.find(l => l.nombre === 'bodega_guardar_producto');
+  assert.equal(guardado.parametros.p_datos.stock,'12');
+  assert.equal(guardado.parametros.p_datos.version_variante,'7');
+  desmontar();
+  simulado.roles = ['REPARTIDOR'];
+  await cargarCuentaRemota();
+  await mostrar('cuenta');
+  assert.match(documento.querySelector('main').textContent, /No tienes entregas/);
+  simulado.entregas = [{ entrega:'E1', pedido:'P1', estado:'En camino', version:1 }];
+  await mostrar('tienda');
+  escribir('[name=estado]', 'Entregado');
+  await enviar('main form');
+  assert.match(documento.querySelector('main').textContent, /Entrega finalizada/);
+  assert.equal(simulado.llamadas.find(l => l.nombre === 'repartidor_cambiar_estado').parametros.p_datos.entrega, 'E1');
   desmontar();
   reiniciarDatosCuenta();
   assert.equal(estado.savedCards.length, 0, 'limpia tarjetas al cerrar la sesión');

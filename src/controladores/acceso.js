@@ -41,6 +41,12 @@ function volverTrasAcceso(mensaje) {
 
 async function completarAcceso(mensaje) {
   await cargarCuentaRemota();
+  if (estado.soporte.roles.some(rol => ['BODEGA', 'REPARTIDOR'].includes(rol))) {
+    guardarPendiente('carrito-pendiente', null);
+    guardarPendiente('favorito-pendiente', null);
+    actualizarEstado({ returnTo: 'cuenta', favoritoPendiente: null });
+    return volverTrasAcceso(mensaje);
+  }
   await restaurarCarritoPendiente();
   await restaurarFavoritoPendiente();
   volverTrasAcceso(mensaje);

@@ -18,6 +18,8 @@ import { Incidencias } from './paginas/Incidencias.jsx';
 import { PanelSoporte } from './paginas/PanelSoporte.jsx';
 import { Equipo } from './paginas/Equipo.jsx';
 import { Inventario } from './paginas/Inventario.jsx';
+import { Personal } from './paginas/Personal.jsx';
+import { useEstado } from './hooks/useEstado.js';
 
 const VISTAS = {
   inicio: Inicio,
@@ -56,7 +58,13 @@ function saltarAlContenido(evento) {
 
 export function App({ ruta, anio }) {
   const Vista = VISTAS[ruta.name] || Inicio;
-  useEffect(() => { document.title = tituloDocumento(ruta.name); }, [ruta.name]);
+  const { profile, soporte } = useEstado();
+  const roles = soporte.roles.filter(r => r === 'BODEGA' || r === 'REPARTIDOR');
+  const interno = profile && roles.length > 0 && ruta.name !== 'recuperar';
+  useEffect(() => {
+    document.title = interno ? 'Personal | Café Mercadillo' : tituloDocumento(ruta.name);
+  }, [ruta.name, interno]);
+  if (interno) return <><Personal key={profile.code + roles.join()} roles={roles} /><Avisos /></>;
   return (
     <>
       <a className="skip-link" href="#app" onClick={saltarAlContenido}>Saltar al contenido</a>

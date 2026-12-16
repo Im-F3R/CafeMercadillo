@@ -1,4 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+.personal { max-width: 940px; margin: 0 auto; padding: 0 5% 64px; }
+.personal-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-block: 18px; }
+.personal-bar h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); }
+.personal .panel { display: grid; gap: 20px; margin-top: 22px; }
+.personal .panel h2, .personal .panel p { margin: 0; }
+.personal .panel label, .personal .fields { min-width: 0; }
+.personal .btn { justify-self: start; }
+.personal .resumen-estado { background: var(--cream); padding: 16px; border-radius: 8px; overflow-wrap: anywhere; }
+.personal .btn:disabled { opacity: .65; cursor: wait; }
+.personal .personal-marca { font: 1.4rem 'Playfair Display', serif; }
 :root {
   --ink: #231709;
   --cream: #faf7f0;
